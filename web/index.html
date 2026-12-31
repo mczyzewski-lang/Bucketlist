@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Lista marzeń – zaplanuj marzenia na całe życie</title>
+<meta name="claude:search" content="Publiczna wersja Listy marzeń: darmowa bucket lista. Na starcie przesuwa się karty ze zdjęciami jak w aplikacji randkowej, w prawo to, co chce się zrobić. Potem zapisuje się listę imieniem i e-mailem, ustawia daty z licznikiem dni, odznacza zrealizowane z konfetti i dzieli się listą z innymi.">
+<meta name="description" content="Darmowa bucket lista. Przesuwaj karty, wybieraj marzenia, ustawiaj daty i odliczaj dni do realizacji.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <button type="button" class="brand" id="brand"><img src="logo.svg" alt="" width="40" height="40">Lista marzeń</button>
+    <div class="who" id="who" hidden><span id="who-name"></span><button type="button" class="lnk quiet" id="logout">Wyloguj</button></div>
+  </header>
+
+  <section class="hero" id="v-home" hidden>
+    <div>
+      <h1>Zaplanuj marzenia na całe życie</h1>
+      <p>Przesuwaj karty: w prawo to, o czym marzysz, w lewo resztę. Zapisz listę, ustaw daty i odliczaj dni do realizacji.</p>
+      <div class="cta">
+        <button type="button" class="btn main big" id="start" style="flex:none">Wybieram marzenia</button>
+        <button type="button" class="lnk" id="have">Mam już listę</button>
+      </div>
+    </div>
+    <div class="fan" aria-hidden="true">
+      <img src="img/balon.jpg" alt=""><img src="img/zorza.jpg" alt=""><img src="img/tango.jpg" alt="">
+      <span class="stamp"><b>Zrealizowane</b><i>kiedyś. na pewno.</i></span>
+    </div>
+  </section>
+
+  <section class="swipe" id="v-swipe" hidden>
+    <h2>O czym marzysz?</h2>
+    <p class="hint">W prawo: chcę. W lewo: nie dla mnie. Działają też strzałki na klawiaturze.</p>
+    <div class="deck" id="deck"></div>
+    <div class="choose">
+      <button type="button" class="round" id="no" aria-label="Nie dla mnie"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" class="round yes" id="yes" aria-label="Chcę to zrobić"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+    </div>
+    <p class="tally" id="tally"></p>
+    <button type="button" class="btn" id="finish" hidden></button>
+  </section>
+
+  <section class="save" id="v-save" hidden>
+    <div>
+      <h2 id="save-t">Zapisz swoją listę</h2>
+      <p class="lead" id="save-lead"></p>
+      <div class="picks" id="picks"></div>
+    </div>
+    <form class="form" id="auth">
+      <label class="f">Imię<input type="text" id="a-name" autocomplete="given-name" maxlength="60" required></label>
+      <label class="f">E-mail<input type="email" id="a-email" autocomplete="email" maxlength="200" required></label>
+      <label class="opt"><input type="checkbox" id="a-news"><span>Chcę dostawać newsletter Listy marzeń na ten e-mail. Mogę zrezygnować w każdej chwili.</span></label>
+      <button type="submit" class="btn main" id="a-send">Wyślij mi link do logowania</button>
+      <div class="or" id="a-or">albo</div>
+      <button type="button" class="btn" id="a-google">Kontynuuj z Google</button>
+      <p class="msg" id="a-msg" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="v-shared" hidden style="display:flex;flex-direction:column;gap:22px">
+    <div class="listhead">
+      <h1 id="sh-title">Lista marzeń</h1>
+      <div class="score" aria-label="Postęp"><b id="sh-score">0/0</b><span>zrealizowane</span></div>
+    </div>
+    <div class="tools"><p class="msg" id="sh-lead" style="font-size:17px"></p><button type="button" class="btn main" id="sh-start">Stwórz swoją listę</button></div>
+    <div class="grid" id="sh-grid"></div>
+  </section>
+
+  <section id="v-list" hidden style="display:flex;flex-direction:column;gap:22px">
+    <div class="listhead">
+      <h1>Twoja lista</h1>
+      <div class="score" aria-label="Postęp"><b id="score-n">0/0</b><span>zrealizowane</span></div>
+    </div>
+    <div class="tools">
+      <nav class="filters" id="filters" aria-label="Kategorie"></nav>
+      <button type="button" class="btn" id="more">Dobierz marzenia z kart</button>
+    </div>
+    <main class="grid" id="grid"><p class="note" id="note">Wczytuję listę…</p></main>
+  </section>
+</div>
+
+<aside class="sharebar" id="sharebar" hidden>
+  <div>
+    <b>Zwiększ prawdopodobieństwo realizacji</b>
+    <span>Podziel się listą z kimś bliskim. W badaniu Dominican University cele opowiadane co tydzień znajomemu udawały się w 76% przypadków, a trzymane w głowie w 43%.</span>
+  </div>
+  <button type="button" class="btn main" id="share">Podziel się listą</button>
+</aside>
+
+<div class="fab" id="fab" hidden>
+  <button type="button" class="mic" id="fab-mic" aria-label="Dodaj głosem" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button type="button" class="add" id="fab-add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Dodaj marzenie</span></button>
+</div>
+
+<div class="veil" id="veil" hidden>
+  <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+    <h2 id="sheet-t">Nowe marzenie</h2>
+    <div class="field">
+      <textarea id="f-title" maxlength="240" placeholder="Np. przepłynąć kajakiem norweskie fiordy" aria-label="Co chcesz zrobić?"></textarea>
+      <button type="button" class="talk" id="f-mic" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="f-mic-t">Mów</span></button>
+    </div>
+    <p class="heard" id="heard" aria-live="polite"></p>
+    <div class="pick"><p>Kategoria</p><div class="filters" id="f-cats"></div></div>
+    <div class="row"><button type="button" class="btn" id="f-cancel">Anuluj</button><button type="submit" class="btn main" id="f-ok">Dodaj do listy</button></div>
+  </form>
+</div>
+
+<div class="veil mid" id="dveil" hidden>
+  <div class="sheet detail" role="dialog" aria-modal="true" aria-labelledby="d-title">
+    <div class="d-cover" id="d-cover"></div>
+    <div class="d-main">
+      <span class="cat" id="d-cat"></span>
+      <h2 id="d-title"></h2>
+      <div class="count" id="d-count" hidden><b id="d-count-n"></b><span id="d-count-t"></span></div>
+      <div class="when">
+        <label class="lab" for="d-date">Planowana data realizacji</label>
+        <div class="field"><input type="date" id="d-date"><button type="button" class="lnk quiet" id="d-clear">Wyczyść datę</button></div>
+      </div>
+      <div class="d-state" id="d-state"></div>
+      <div class="row"><button type="button" class="lnk quiet" id="d-del">Usuń z listy</button><span style="flex:1"></span><button type="button" class="btn" id="d-close">Zamknij</button></div>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" hidden aria-hidden="true"></canvas>
+<div class="party" id="party" hidden aria-hidden="true"><div><b>Zrealizowane!</b><i id="party-t"></i></div></div>
+<audio id="tada" src="fanfara.mp3" preload="none"></audio>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="dreams.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
