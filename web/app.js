@@ -32,12 +32,12 @@
   let sb = null, user = null;          // user: {id, email, name}
   let items = [];                      // {id,key,title,cat,img,done,doneAt,due,createdAt}
   const fromRow = r => ({ id: r.id, key: r.key, title: r.title, cat: r.cat, img: r.img, done: !!r.done,
-    doneAt: r.done_at ? Date.parse(r.done_at) : null, due: r.due || null, createdAt: Date.parse(r.created_at) || 0 });
+    doneAt: r.done_at ? Date.parse(r.done_at) : null, due: r.due || null, planYear: r.plan_year || null, createdAt: Date.parse(r.created_at) || 0 });
   const toRow = p => {
     const r = {};
     if ("title" in p) r.title = p.title; if ("cat" in p) r.cat = p.cat; if ("img" in p) r.img = p.img; if ("key" in p) r.key = p.key;
     if ("done" in p) r.done = p.done; if ("doneAt" in p) r.done_at = p.doneAt ? new Date(p.doneAt).toISOString() : null;
-    if ("due" in p) r.due = p.due; return r;
+    if ("due" in p) r.due = p.due; if ("planYear" in p) r.plan_year = p.planYear; return r;
   };
   const store = {
     async load() {
@@ -67,12 +67,14 @@
   function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }); }
 
   /* ---------- widoki ---------- */
-  const VIEWS = ["home", "swipe", "save", "list", "shared"];
+  const VIEWS = ["home", "swipe", "save", "list", "shared", "plan"];
   let view = "";
   function show(v) {
     view = v;
     for (const n of VIEWS) $("v-" + n).hidden = n !== v;
     $("fab").hidden = v !== "list";
+    if (v !== "plan") stopYears();
+    if (v !== "swipe") { $("savebar").hidden = true; document.body.classList.remove("has-save"); }
     const bar = v === "list" && items.length > 0; $("sharebar").hidden = !bar; document.body.classList.toggle("has-share", bar);
     $("who").hidden = !user; if (user) $("who-name").textContent = user.name || user.email || "";
     scrollTo(0, 0);
@@ -85,7 +87,7 @@
   function startSwipe() {
     const have = new Set(items.map(i => i.key).filter(Boolean));
     if (!user) { picks = []; ls.set("bl-picks", picks); }
-    queue = DREAMS.filter(d => !have.has(d.key)); pos = 0;
+    queue = DREAMS.filter(d => !have.has(d.key)); if (!user) queue = queue.slice(0, 20); pos = 0;
     show("swipe"); drawDeck();
   }
   function drawDeck() {
@@ -103,31 +105,35 @@
     const n = user ? null : picks.length, left = queue.length - pos;
     $("tally").textContent = left ? "Zostało kart: " + left + (n != null ? " · wybrane: " + n : "") : "";
     $("yes").disabled = $("no").disabled = !left;
-    const fin = $("finish");
-    if (user) { fin.hidden = false; fin.textContent = "Wróć do listy"; }
-    else { fin.hidden = !picks.length; fin.textContent = "Zapisz listę (" + picks.length + ")"; }
+    const fin = $("finish"), sbar = $("savebar");
+    if (user) { sbar.hidden = false; fin.textContent = "Gotowe, wróć do listy"; }
+    else { sbar.hidden = !picks.length; fin.textContent = "Zapisz listę (" + picks.length + ")"; }
     if (!left) {
       const end = h("p", "note", queue.length ? (user ? "To wszystkie karty. Resztę marzeń dopisz po swojemu." : picks.length ? "To wszystkie karty." : "Nic nie trafiło na listę. Przejrzyj karty jeszcze raz albo dopisz własne marzenia po zapisaniu.") : "Masz już na liście wszystko z naszych kart.");
       deck.append(end);
       if (!user && picks.length) setTimeout(() => { if (view === "swipe") openSave(); }, 500);
-      if (!user && !picks.length && queue.length) { fin.hidden = false; fin.textContent = "Jeszcze raz"; }
+      if (!user && !picks.length && queue.length) { sbar.hidden = false; fin.textContent = "Jeszcze raz"; }
     }
+    document.body.classList.toggle("has-save", !sbar.hidden);
   }
   function grab(c) {
-    let x0 = 0, y0 = 0, dx = 0, on = false;
+    let x0 = 0, y0 = 0, dx = 0, on = false, lx = 0, lt = 0, vx = 0;
     const yes = c.querySelector(".yes"), no = c.querySelector(".no");
-    c.addEventListener("pointerdown", e => { if (busy) return; on = true; x0 = e.clientX; y0 = e.clientY; dx = 0; c.classList.remove("back"); c.classList.add("drag"); try { c.setPointerCapture(e.pointerId); } catch (x) {} });
+    c.addEventListener("pointerdown", e => { if (busy || on) return; e.preventDefault(); on = true; x0 = lx = e.clientX; y0 = e.clientY; dx = 0; vx = 0; lt = e.timeStamp; c.classList.remove("back"); c.classList.add("drag"); try { c.setPointerCapture(e.pointerId); } catch (x) {} });
     c.addEventListener("pointermove", e => {
       if (!on) return; dx = e.clientX - x0;
+      const dt = e.timeStamp - lt; if (dt > 0) { vx = .6 * vx + .4 * (e.clientX - lx) / dt; lx = e.clientX; lt = e.timeStamp; }
       c.style.transform = "translate(" + dx + "px," + (e.clientY - y0) * .25 + "px) rotate(" + dx / 18 + "deg)";
-      yes.style.opacity = Math.max(0, Math.min(1, dx / 90)); no.style.opacity = Math.max(0, Math.min(1, -dx / 90));
+      yes.style.opacity = Math.max(0, Math.min(1, dx / 60)); no.style.opacity = Math.max(0, Math.min(1, -dx / 60));
     });
     const end = () => {
       if (!on) return; on = false; c.classList.remove("drag");
-      if (Math.abs(dx) > 90) decide(dx > 0);
+      const limit = Math.min(70, c.offsetWidth * .2), flick = Math.abs(vx) > .45 && Math.abs(dx) > 18 && vx * dx > 0;
+      if (Math.abs(dx) > limit || flick) decide(dx > 0);
       else { c.classList.add("back"); c.style.transform = ""; yes.style.opacity = no.style.opacity = 0; }
     };
-    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end); c.addEventListener("lostpointercapture", end);
+    c.addEventListener("dragstart", e => e.preventDefault());
   }
   function decide(want) {
     const d = queue[pos], c = deck.lastElementChild;
@@ -139,7 +145,7 @@
       if (user) store.add([{ key: d.key, title: d.title, cat: d.cat, img: d.img }]).catch(() => toast("Nie udało się dodać. Spróbuj jeszcze raz."));
       else { picks.push(d.key); ls.set("bl-picks", picks); }
     }
-    setTimeout(() => { pos++; busy = false; drawDeck(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 260);
+    setTimeout(() => { pos++; busy = false; drawDeck(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200);
   }
   $("yes").onclick = () => decide(true);
   $("no").onclick = () => decide(false);
@@ -159,7 +165,6 @@
       : "Podaj e-mail, na który masz zapisaną listę. Wyślemy link do logowania.";
     $("a-msg").textContent = LIVE ? "" : "Tryb podglądu: lista zapisze się tylko w tej przeglądarce, a e-mail nigdzie nie trafi.";
     $("a-msg").className = "msg";
-    $("a-google").hidden = $("a-or").hidden = !LIVE;
     show("save");
   }
   const pending = () => ({ name: $("a-name").value.trim().slice(0, 60), newsletter: $("a-news").checked });
@@ -175,6 +180,7 @@
     msg.className = "msg ok"; msg.textContent = "Sprawdź skrzynkę: link do logowania poszedł na " + email + ". Otwórz go w tej przeglądarce.";
   });
   $("a-google").onclick = async () => {
+    if (!LIVE) { $("a-msg").textContent = "Tryb podglądu: rejestracja przez Google zadziała po podłączeniu bazy. Tutaj wpisz imię i dowolny e-mail."; return; }
     ls.set("bl-pending", { name: "", newsletter: $("a-news").checked });
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectTo() } });
     if (error) { $("a-msg").className = "msg"; $("a-msg").textContent = "Logowanie przez Google nie zadziałało. Spróbuj e-mailem."; }
@@ -195,8 +201,9 @@
           if (Object.keys(patch).length) await sb.from("profiles").update(patch).eq("id", user.id);
           ls.del("bl-pending");
         }
-        const { data: prof } = await sb.from("profiles").select("name").eq("id", user.id).maybeSingle();
+        const { data: prof } = await sb.from("profiles").select("name,birth_year").eq("id", user.id).maybeSingle();
         if (prof && prof.name) user.name = prof.name;
+        if (prof && prof.birth_year) user.birthYear = prof.birth_year;
       }
       await store.load();
       const have = new Set(items.map(i => i.key));
@@ -204,7 +211,7 @@
       await store.add(add);
       picks = []; ls.set("bl-picks", picks);
     } catch (e) { toast("Nie udało się wczytać listy. Odśwież stronę."); }
-    openList();
+    if (!user.birthYear && items.some(d => !d.done)) openPlan(); else openList();
   }
 
   /* ---------- lista ---------- */
@@ -249,10 +256,125 @@
       const el = h("article", "card" + (d.done ? " done" : "")), open = h("button", "open"); open.type = "button"; open.onclick = () => openDetail(d.id);
       const cover = h("div", "cover"); fillCover(cover, d, freshId === d.id);
       const due = d.done ? null : dueInfo(d.due); if (due) cover.append(h("div", "due" + (due.late ? " late" : ""), due.text));
+      else if (!d.done && d.planYear) cover.append(h("div", "due plan", "Plan: " + d.planYear));
       const body = h("div", "body"), txt = h("div", "txt"); txt.append(h("h3", null, d.title), h("span", "cat", CAT[d.cat] || CAT.inne)); body.append(txt);
       body.style.paddingBottom = "16px"; open.append(cover, body); el.append(open); grid.append(el);
     }
     freshId = null;
+  }
+
+  /* ---------- plan na lata: wiek, droga lat w 3D, pierwsze marzenie ---------- */
+  const ACTIVE_TO = 75, PRI = ["adrenalina", "narty", "natura", "podroze", "przezycia", "umiejetnosci", "inne"];
+  const plStep = n => { for (const s of ["age", "show", "pick"]) $("pl-" + s).hidden = s !== n; scrollTo(0, 0); };
+  let yearsRun = null, plPick = null;
+  function stopYears() { if (yearsRun) { yearsRun(); yearsRun = null; } }
+  function openPlan() {
+    show("plan"); plStep("age");
+    $("pl-years").value = user && user.birthYear ? new Date().getFullYear() - user.birthYear : "";
+    $("pl-years").focus();
+  }
+  $("replan").onclick = openPlan;
+  $("pl-skip").onclick = openList;
+  $("pl-age").addEventListener("submit", async e => {
+    e.preventDefault();
+    const age = Math.round(Number($("pl-years").value)); if (!(age >= 10 && age <= 100)) return;
+    const now = new Date().getFullYear(), years = Math.max(5, ACTIVE_TO - age);
+    user.birthYear = now - age;
+    try { if (LIVE) await sb.from("profiles").update({ birth_year: user.birthYear }).eq("id", user.id); else ls.set("bl-user", user); } catch (x) {}
+    const todo = items.filter(d => !d.done).sort((a, b) => (PRI.indexOf(a.cat) - PRI.indexOf(b.cat)) || (a.createdAt - b.createdAt));
+    const plan = todo.map((d, i) => ({ d, idx: Math.min(years - 1, Math.floor(i * years / todo.length)) }));
+    for (const p of plan) { const y = okDate(p.d.due) ? Number(p.d.due.slice(0, 4)) : now + p.idx; p.idx = Math.max(0, Math.min(years - 1, y - now)); if (p.d.planYear !== y) store.update(p.d.id, { planYear: y }).catch(() => {}); }
+    const n = todo.length, per = years / Math.max(1, n);
+    $("pl-sum").textContent = "Do " + ACTIVE_TO + ". roku życia masz około " + years + " aktywnych lat i " + n + " " + (n === 1 ? "marzenie" : n < 5 ? "marzenia" : "marzeń") + " na liście. "
+      + (n > years ? "To więcej niż jedno na rok, więc nie ma na co czekać." : per >= 2 ? "To jedno marzenie mniej więcej co " + Math.round(per) + " lata. Czasu jest mniej, niż się wydaje." : "To mniej więcej jedno marzenie na rok.");
+    $("pl-n").textContent = "0"; plStep("show");
+    stopYears(); yearsRun = await runYears($("pl-stage"), years, now, plan.map(p => ({ idx: p.idx, img: okImg(p.d.img), title: p.d.title })));
+  });
+  $("pl-next").onclick = () => {
+    stopYears(); plPick = null; $("pl-datebox").hidden = true;
+    const box = $("pl-list"); box.textContent = "";
+    for (const d of items.filter(x => !x.done).sort((a, b) => (a.planYear || 9999) - (b.planYear || 9999))) {
+      const b = h("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      if (okImg(d.img)) { const i = h("img"); i.src = d.img; i.alt = ""; b.append(i); } else b.append(h("div", "noimg"));
+      b.append(h("span", null, d.title), h("small", null, d.planYear ? "Plan: " + d.planYear : ""));
+      b.onclick = () => {
+        plPick = d.id; for (const o of box.children) o.setAttribute("aria-pressed", String(o === b));
+        const t = new Date(), iso = x => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+        const def = new Date(t.getFullYear(), t.getMonth() + 6, t.getDate());
+        $("pl-date").min = iso(t); if (!okDate($("pl-date").value)) $("pl-date").value = okDate(d.due) ? d.due : iso(def);
+        $("pl-datebox").hidden = false;
+      };
+      box.append(b);
+    }
+    plStep("pick");
+  };
+  $("pl-ok").onclick = async () => {
+    const v = $("pl-date").value; if (!plPick || !okDate(v)) return;
+    try { await store.update(plPick, { due: v, planYear: Number(v.slice(0, 4)) }); } catch (e) { toast("Nie udało się zapisać terminu."); return; }
+    const info = dueInfo(v); openList(); toast("Termin ustawiony" + (info ? ": " + info.text.toLowerCase() : "") + ". Odliczamy!");
+  };
+
+  // Droga lat: każda płyta to rok, na płytach stoją zdjęcia marzeń. Zwraca funkcję zatrzymującą.
+  async function runYears(stage, years, now, plan) {
+    const nEl = $("pl-n"), done = () => { nEl.textContent = String(years); };
+    try { if (!window.THREE) await loadScript("vendor/three.min.js"); } catch (e) { done(); return () => {}; }
+    const T = window.THREE; let R;
+    try { R = new T.WebGLRenderer({ antialias: true }); } catch (e) { done(); return () => {}; }
+    const old = stage.querySelector("canvas"); if (old) old.remove();
+    stage.prepend(R.domElement); R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    const BG = 0x10262E, GAP = 2.3, LEN = (years - 1) * GAP;
+    const scene = new T.Scene(); scene.background = new T.Color(BG); scene.fog = new T.Fog(BG, 12, 46);
+    const cam = new T.PerspectiveCamera(50, 1, .1, 2000);
+    const size = () => { const w = stage.clientWidth, hh = stage.clientHeight; R.setSize(w, hh, false); cam.aspect = w / hh; cam.updateProjectionMatrix(); };
+    size(); addEventListener("resize", size);
+    const label = (text, color) => {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+      g.font = "900 72px 'Big Shoulders Display', sans-serif"; g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 52);
+      const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true })); s.scale.set(2.4, .9, 1); return s;
+    };
+    const titleTex = text => {
+      const c = document.createElement("canvas"); c.width = 640; c.height = 360; const g = c.getContext("2d");
+      g.fillStyle = "#CF2350"; g.fillRect(0, 0, 640, 360); g.fillStyle = "#fff"; g.font = "700 44px Figtree, sans-serif"; g.textAlign = "center";
+      const words = text.split(" "), lines = []; let line = "";
+      for (const w of words) { if (g.measureText(line + " " + w).width > 560 && line) { lines.push(line); line = w; } else line = line ? line + " " + w : w; }
+      lines.push(line); lines.slice(0, 5).forEach((l, i) => g.fillText(l, 320, 180 - (Math.min(5, lines.length) - 1) * 27 + i * 54 + 14));
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+    };
+    const by = {}; for (const p of plan) (by[p.idx] = by[p.idx] || []).push(p);
+    const slabGeo = new T.BoxGeometry(3, .16, 1.7), cardGeo = new T.PlaneGeometry(2.56, 1.44), frameGeo = new T.PlaneGeometry(2.72, 1.6);
+    const loader = new T.TextureLoader(), parts = [];
+    for (let i = 0; i < years; i++) {
+      const g = new T.Group(); g.position.z = -i * GAP; g.scale.setScalar(.001); scene.add(g);
+      const has = by[i];
+      g.add(new T.Mesh(slabGeo, new T.MeshBasicMaterial({ color: has ? 0xCF2350 : 0x2F4A54 })));
+      if (has || i % 5 === 0 || i === years - 1) { const l = label(String(now + i), has ? "#FFFFFF" : "#8FA5AD"); l.position.set(-3.1, .5, 0); g.add(l); }
+      (has || []).forEach((p, j) => {
+        const x = (j - (has.length - 1) / 2) * 2.9, tex = p.img ? loader.load(p.img) : titleTex(p.title); tex.colorSpace = T.SRGBColorSpace;
+        const frame = new T.Mesh(frameGeo, new T.MeshBasicMaterial({ color: 0xF8FAFB })); frame.position.set(x, 1.05, -.01);
+        const card = new T.Mesh(cardGeo, new T.MeshBasicMaterial({ map: tex })); card.position.set(x, 1.05, 0);
+        g.add(frame, card);
+      });
+      parts.push(g);
+    }
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const FLY = calm ? 0 : Math.max(4, Math.min(11, years * .26)) * 1000, LIFT = calm ? 0 : 2200;
+    const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const far = new T.Vector3(0, LEN * .2 + 5, 10), farLook = new T.Vector3(0, 0, -LEN * .36);
+    let raf = 0, t0 = performance.now(), stopped = false;
+    const frame = t => {
+      if (stopped) return;
+      const el = t - t0, p = FLY ? Math.min(1, el / FLY) : 1, z = -ease(p) * LEN;
+      const shown = Math.min(years, Math.floor(ease(p) * years) + (p >= 1 ? 0 : 1)); nEl.textContent = String(p >= 1 ? years : shown);
+      for (let i = 0; i < years; i++) { const g = parts[i], want = -i * GAP > z - 16 ? 1 : .001; g.scale.setScalar(g.scale.x + (want - g.scale.x) * (calm ? 1 : .14)); }
+      const q = LIFT ? Math.max(0, Math.min(1, (el - FLY) / LIFT)) : 1, e = ease(q);
+      const near = new T.Vector3(0, 2.7, z + 6.5), nearLook = new T.Vector3(0, .9, z - 5);
+      cam.position.lerpVectors(near, far, e); cam.lookAt(nearLook.lerp(farLook, e));
+      scene.fog.near = 12 + e * LEN * 1.2; scene.fog.far = 46 + e * LEN * 3;
+      R.render(scene, cam);
+      if (q < 1 || el < FLY + LIFT + 1500) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => { stopped = true; cancelAnimationFrame(raf); removeEventListener("resize", size); try { R.dispose(); R.forceContextLoss(); } catch (e) {} R.domElement.remove(); };
   }
 
   /* ---------- udostępnianie ---------- */

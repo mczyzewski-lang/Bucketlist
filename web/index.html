@@ -35,14 +35,13 @@
 
   <section class="swipe" id="v-swipe" hidden>
     <h2>O czym marzysz?</h2>
-    <p class="hint">W prawo: chcę. W lewo: nie dla mnie. Działają też strzałki na klawiaturze.</p>
+    <p class="hint">W prawo: chcę. W lewo: nie dla mnie.</p>
     <div class="deck" id="deck"></div>
     <div class="choose">
-      <button type="button" class="round" id="no" aria-label="Nie dla mnie"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" class="round no" id="no" aria-label="Nie dla mnie"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="round yes" id="yes" aria-label="Chcę to zrobić"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
     </div>
     <p class="tally" id="tally"></p>
-    <button type="button" class="btn" id="finish" hidden></button>
   </section>
 
   <section class="save" id="v-save" hidden>
@@ -52,14 +51,40 @@
       <div class="picks" id="picks"></div>
     </div>
     <form class="form" id="auth">
+      <button type="button" class="btn google" id="a-google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.700-1 7.600-2.800l-3.700-2.900c-1 .7-2.300 1.100-3.900 1.100-3 0-5.500-2-6.400-4.700H1.800v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.600 14.200a6.900 6.900 0 0 1 0-4.400v-3H1.800a11.500 11.500 0 0 0 0 10.400l3.800-3z"/><path fill="#EA4335" d="M12 5.100c1.700 0 3.200.6 4.400 1.700l3.300-3.300A11.500 11.500 0 0 0 1.800 6.800l3.800 3C6.500 7.100 9 5.100 12 5.100z"/></svg>Zarejestruj się przez Google</button>
+      <div class="or" id="a-or">albo e-mailem</div>
       <label class="f">Imię<input type="text" id="a-name" autocomplete="given-name" maxlength="60" required></label>
       <label class="f">E-mail<input type="email" id="a-email" autocomplete="email" maxlength="200" required></label>
       <label class="opt"><input type="checkbox" id="a-news"><span>Chcę dostawać newsletter Listy marzeń na ten e-mail. Mogę zrezygnować w każdej chwili.</span></label>
       <button type="submit" class="btn main" id="a-send">Wyślij mi link do logowania</button>
-      <div class="or" id="a-or">albo</div>
-      <button type="button" class="btn" id="a-google">Kontynuuj z Google</button>
       <p class="msg" id="a-msg" aria-live="polite"></p>
     </form>
+  </section>
+
+  <section class="plan" id="v-plan" hidden>
+    <form class="pl-step" id="pl-age">
+      <h2>Ile masz lat?</h2>
+      <p class="hint">Policzymy, ile aktywnych lat masz przed sobą, i rozłożymy na nie Twoje marzenia.</p>
+      <input type="number" id="pl-years" inputmode="numeric" min="10" max="100" required aria-label="Wiek w latach" placeholder="np. 34">
+      <button type="submit" class="btn main glare">Pokaż moje lata</button>
+      <button type="button" class="lnk quiet" id="pl-skip">Pomiń</button>
+    </form>
+    <div class="pl-step" id="pl-show" hidden>
+      <div class="stage" id="pl-stage">
+        <div class="over"><b id="pl-n">0</b><span id="pl-t">aktywnych lat przed Tobą</span></div>
+      </div>
+      <p class="hint" id="pl-sum"></p>
+      <button type="button" class="btn main glare" id="pl-next">Wybierz pierwsze marzenie</button>
+    </div>
+    <div class="pl-step" id="pl-pick" hidden>
+      <h2>Które zrealizujesz jako pierwsze?</h2>
+      <p class="hint">Wybierz jedno i daj mu termin. Reszta ma już swoje lata.</p>
+      <div class="pl-list" id="pl-list"></div>
+      <div class="pl-date" id="pl-datebox" hidden>
+        <label class="f">Termin realizacji<input type="date" id="pl-date"></label>
+        <button type="button" class="btn main glare" id="pl-ok">Ustawiam termin</button>
+      </div>
+    </div>
   </section>
 
   <section id="v-shared" hidden style="display:flex;flex-direction:column;gap:22px">
@@ -78,7 +103,7 @@
     </div>
     <div class="tools">
       <nav class="filters" id="filters" aria-label="Kategorie"></nav>
-      <button type="button" class="btn" id="more">Dobierz marzenia z kart</button>
+      <div class="toolbtns"><button type="button" class="btn" id="replan">Rozplanuj na lata</button><button type="button" class="btn" id="more">Dobierz marzenia z kart</button></div>
     </div>
     <main class="grid" id="grid"><p class="note" id="note">Wczytuję listę…</p></main>
   </section>
@@ -86,10 +111,14 @@
 
 <aside class="sharebar" id="sharebar" hidden>
   <div>
-    <b>Zwiększ prawdopodobieństwo realizacji</b>
-    <span>Podziel się listą z kimś bliskim. W badaniu Dominican University cele opowiadane co tydzień znajomemu udawały się w 76% przypadków, a trzymane w głowie w 43%.</span>
+    <b>1,8× większa szansa, że to zrobisz</b>
+    <span>76% zamiast 43% zrealizowanych celów, gdy opowiadasz o nich znajomemu.</span>
   </div>
-  <button type="button" class="btn main" id="share">Podziel się listą</button>
+  <button type="button" class="btn main glare" id="share">Podziel się listą</button>
+</aside>
+
+<aside class="savebar" id="savebar" hidden>
+  <button type="button" class="btn main glare" id="finish"></button>
 </aside>
 
 <div class="fab" id="fab" hidden>

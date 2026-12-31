@@ -6,6 +6,7 @@ create table public.profiles (
   name text,
   newsletter boolean not null default false,
   newsletter_at timestamptz,
+  birth_year int check (birth_year between 1900 and 2100),
   share_id uuid not null unique default gen_random_uuid(),
   created_at timestamptz not null default now()
 );
@@ -20,6 +21,7 @@ create table public.dreams (
   done boolean not null default false,
   done_at timestamptz,
   due date,
+  plan_year int check (plan_year between 2000 and 2200),
   created_at timestamptz not null default now(),
   unique (user_id, key)
 );
@@ -33,7 +35,7 @@ create policy "own dreams" on public.dreams for all using (user_id = auth.uid())
 
 -- E-mail pochodzi wyłącznie z logowania; użytkownik zmienia tylko imię i zgodę na newsletter.
 revoke insert, update on public.profiles from anon, authenticated;
-grant update (name, newsletter, newsletter_at) on public.profiles to authenticated;
+grant update (name, newsletter, newsletter_at, birth_year) on public.profiles to authenticated;
 
 create function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -58,7 +60,7 @@ language sql stable security definer set search_path = '' as $$
   select json_build_object(
     'name', p.name,
     'dreams', coalesce((
-      select json_agg(json_build_object('title', d.title, 'cat', d.cat, 'img', d.img, 'done', d.done, 'done_at', d.done_at, 'due', d.due) order by d.created_at)
+      select json_agg(json_build_object('title', d.title, 'cat', d.cat, 'img', d.img, 'done', d.done, 'done_at', d.done_at, 'due', d.due, 'plan_year', d.plan_year) order by d.created_at)
       from public.dreams d where d.user_id = p.id), '[]'::json))
   from public.profiles p where p.share_id = share
 $$;
