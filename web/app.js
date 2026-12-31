@@ -383,8 +383,8 @@
     try {
       const { data, error } = await sb.from("profiles").select("share_id").eq("id", user.id).maybeSingle();
       if (error || !data || !data.share_id) throw error || new Error("brak");
-      const url = redirectTo() + "?l=" + data.share_id, text = "To moja lista marzeń. Trzymaj mnie za słowo!";
-      if (navigator.share) { try { await navigator.share({ title: "Moja lista marzeń", text, url }); } catch (e) {} return; }
+      const url = redirectTo() + "?l=" + data.share_id, text = "To mój BucketPact: lista marzeń, z której mnie rozliczysz. Trzymaj mnie za słowo!";
+      if (navigator.share) { try { await navigator.share({ title: "Mój BucketPact", text, url }); } catch (e) {} return; }
       await navigator.clipboard.writeText(url); toast("Link do listy skopiowany. Wyślij go komuś bliskiemu.");
     } catch (e) { toast("Nie udało się przygotować linku. Spróbuj jeszcze raz."); }
   };

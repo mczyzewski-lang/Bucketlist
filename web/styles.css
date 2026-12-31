@@ -254,3 +254,5 @@ body.has-save .wrap{padding-bottom:110px}
 .pl-date .f{flex:1;min-width:170px;text-align:left}
 .toolbtns{display:flex;gap:8px;flex-wrap:wrap}
 .due.plan{background:rgba(16,38,46,.82);color:#fff}
+
+.brand b{color:var(--stamp);font-weight:900}

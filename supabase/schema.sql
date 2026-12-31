@@ -1,4 +1,4 @@
--- Lista marzeń: wklej całość w Supabase → SQL Editor i uruchom raz.
+-- BucketPact: wklej całość w Supabase → SQL Editor i uruchom raz.
 
 create table public.profiles (
   id uuid primary key references auth.users on delete cascade,

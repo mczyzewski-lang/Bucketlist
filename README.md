@@ -1,4 +1,4 @@
-# Lista marzeń
+# BucketPact (bucketpact.com)
 
 - `index.html`, `img/`, `fanfara.mp3` – prywatna lista (artefakt w Claude).
 - `web/` – publiczna aplikacja: statyczne pliki, bez kroku budowania.

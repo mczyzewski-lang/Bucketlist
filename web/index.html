@@ -2,8 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>Lista marzeń – zaplanuj marzenia na całe życie</title>
-<meta name="claude:search" content="Publiczna wersja Listy marzeń: darmowa bucket lista. Na starcie przesuwa się karty ze zdjęciami jak w aplikacji randkowej, w prawo to, co chce się zrobić. Potem zapisuje się listę imieniem i e-mailem, ustawia daty z licznikiem dni, odznacza zrealizowane z konfetti i dzieli się listą z innymi.">
+<title>BucketPact – zaplanuj marzenia na całe życie</title>
+<meta name="claude:search" content="BucketPact, publiczna wersja Listy marzeń: darmowa bucket lista. Na starcie przesuwa się karty ze zdjęciami jak w aplikacji randkowej, w prawo to, co chce się zrobić. Potem zapisuje się listę imieniem i e-mailem, ustawia daty z licznikiem dni, odznacza zrealizowane z konfetti i dzieli się listą z innymi.">
 <meta name="description" content="Darmowa bucket lista. Przesuwaj karty, wybieraj marzenia, ustawiaj daty i odliczaj dni do realizacji.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <body>
 <div class="wrap">
   <header class="bar">
-    <button type="button" class="brand" id="brand"><img src="logo.svg" alt="" width="40" height="40">Lista marzeń</button>
+    <button type="button" class="brand" id="brand"><img src="logo.svg" alt="" width="40" height="40"><span>Bucket<b>Pact</b></span></button>
     <div class="who" id="who" hidden><span id="who-name"></span><button type="button" class="lnk quiet" id="logout">Wyloguj</button></div>
   </header>
 
@@ -55,7 +55,7 @@
       <div class="or" id="a-or">albo e-mailem</div>
       <label class="f">Imię<input type="text" id="a-name" autocomplete="given-name" maxlength="60" required></label>
       <label class="f">E-mail<input type="email" id="a-email" autocomplete="email" maxlength="200" required></label>
-      <label class="opt"><input type="checkbox" id="a-news"><span>Chcę dostawać newsletter Listy marzeń na ten e-mail. Mogę zrezygnować w każdej chwili.</span></label>
+      <label class="opt"><input type="checkbox" id="a-news"><span>Chcę dostawać newsletter BucketPact na ten e-mail. Mogę zrezygnować w każdej chwili.</span></label>
       <button type="submit" class="btn main" id="a-send">Wyślij mi link do logowania</button>
       <p class="msg" id="a-msg" aria-live="polite"></p>
     </form>
