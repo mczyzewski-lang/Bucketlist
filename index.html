@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lista marzeń</title>
-<meta name="claude:search" content="Osobista bucket lista: kafelki ze zdjęciami rzeczy do zrobienia w życiu, podzielone na kategorie. Nowe pozycje dodaje się tekstem albo głosem z pływającego przycisku, a zrobione odznacza się stemplem. Zdjęcia i wideo do pozycji zamawia się w ElevenLabs.">
+<meta name="claude:search" content="Osobista bucket lista: kafelki ze zdjęciami rzeczy do zrobienia w życiu, podzielone na kategorie. Nowe pozycje dodaje się tekstem albo głosem z pływającego przycisku, a zrobione potwierdza się w widoku pozycji, z konfetti i fanfarą; można też ustawić datę i widzieć licznik dni. Zdjęcia i wideo do pozycji zamawia się w ElevenLabs.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ h1{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size
 .top-side{display:flex;align-items:center;gap:14px}
 .score{width:132px;height:132px;border-radius:50%;border:3px solid var(--stamp);color:var(--stamp);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(9deg);outline:1.5px dashed var(--stamp);outline-offset:-10px;flex:none}
 .score b{font-family:var(--display);font-weight:900;font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
-.score span{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.16em;text-transform:uppercase}
+.score span{font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase}
 
 /* filtry */
 .filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -60,18 +60,18 @@ h1{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size
 .ph b{font-family:var(--display);font-weight:900;font-size:44px;line-height:.9;text-transform:uppercase;opacity:.32;overflow-wrap:anywhere}
 .ph span{font-size:14px;font-weight:500}
 .ph a{color:inherit;font-weight:700}
-.stamp{position:absolute;right:14px;bottom:14px;transform:rotate(-9deg);border:3px solid var(--stamp);color:var(--stamp);background:var(--card);border-radius:6px;padding:5px 12px 6px;text-align:center;font-family:var(--display);text-transform:uppercase;line-height:1;box-shadow:0 2px 10px var(--shade)}
-.stamp b{display:block;font-weight:900;font-size:30px;letter-spacing:.06em}
-.stamp i{font-style:normal;font-weight:700;font-size:14px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.stamp{display:block;position:absolute;right:14px;bottom:14px;transform:rotate(-9deg);border:3px solid var(--stamp);color:var(--stamp);background:var(--card);border-radius:6px;padding:5px 12px 6px;text-align:center;font-family:var(--display);text-transform:uppercase;line-height:1;box-shadow:0 2px 10px var(--shade)}
+.stamp b{display:block;font-weight:900;font-size:26px;letter-spacing:.05em}
+.stamp i{display:block;margin-top:2px;font-style:normal;font-weight:700;font-size:14px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion: no-preference){
   .stamp.fresh{animation:thud .35s cubic-bezier(.2,1.4,.4,1)}
   @keyframes thud{from{transform:rotate(-9deg) scale(2.2);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
 }
-.body{display:flex;gap:12px;padding:14px 16px 6px;align-items:flex-start}
-.check{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:transparent;display:grid;place-items:center;padding:0}
-.check svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.18}
-.card.done .check{background:var(--stamp);border-color:var(--stamp);color:var(--on-stamp)}
-.card.done .check svg{opacity:1}
+.open{display:block;width:100%;border:0;background:transparent;padding:0;text-align:left;color:inherit;font:inherit}
+.open:hover .txt h3{text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:4px}
+.body{display:block;padding:14px 16px 6px}
+.due{position:absolute;left:12px;top:12px;background:var(--card);color:var(--ink);border-radius:5px;padding:6px 10px 5px;font-family:var(--display);font-weight:900;font-size:20px;line-height:1;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 2px 10px var(--shade)}
+.due.late{background:var(--stamp);color:var(--on-stamp)}
 .txt{min-width:0;display:flex;flex-direction:column;gap:5px}
 .txt h3{margin:0;font-size:18px;font-weight:600;line-height:1.28;overflow-wrap:anywhere;text-wrap:balance}
 .card.done .txt h3{color:var(--muted)}
@@ -111,10 +111,39 @@ textarea:focus{border-color:var(--ink);outline:none}
 .btn{border-radius:999px;padding:12px 22px;font-weight:700;border:1.5px solid var(--ink);background:transparent}
 .btn.main{background:var(--stamp);border-color:var(--stamp);color:var(--on-stamp)}
 .btn[disabled]{opacity:.5;cursor:default}
+/* widok jednego marzenia */
+.veil.mid{align-items:center;padding:12px}
+.detail{padding:0;gap:0;border-radius:14px;border-bottom:1px solid var(--line);width:min(640px,100%)}
+.d-cover{position:relative;aspect-ratio:16/9;background:var(--ink);flex:none;overflow:hidden}
+.d-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.d-main{padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px}
+.detail h2{font-size:34px;text-wrap:balance;overflow-wrap:anywhere}
+.count{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.count[hidden]{display:none}
+.count b{font-family:var(--display);font-weight:900;font-size:76px;line-height:.85;color:var(--stamp);font-variant-numeric:tabular-nums;text-transform:uppercase}
+.count span{color:var(--muted);font-weight:500}
+.when{display:flex;flex-direction:column;gap:7px}
+.when .field{align-items:center}
+input[type=date]{font:inherit;color:inherit;background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.d-state{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.d-state p{margin:0;flex:1 1 100%;font-weight:600;font-size:17px}
+.btn.big{font-size:18px;padding:15px 26px;flex:1}
+/* świętowanie */
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+#confetti[hidden]{display:none}
+.party{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:39;padding:20px}
+.party[hidden]{display:none}
+.party div{transform:rotate(-7deg);border:6px solid var(--stamp);color:var(--stamp);background:var(--card);border-radius:12px;padding:14px 28px 18px;text-align:center;font-family:var(--display);text-transform:uppercase;box-shadow:0 20px 60px var(--shade);max-width:100%}
+.party b{display:block;font-weight:900;font-size:clamp(44px,12vw,120px);line-height:.9}
+.party i{font-style:normal;font-weight:700;font-size:clamp(15px,3vw,22px);letter-spacing:.06em;display:block;margin-top:8px;text-wrap:balance}
+@media (prefers-reduced-motion: no-preference){
+  .party div{animation:slam .45s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes slam{from{transform:rotate(-7deg) scale(3);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:1}}
+}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:8px;font-size:14.5px;font-weight:500;max-width:min(520px,calc(100% - 32px));z-index:20;box-shadow:0 8px 24px var(--shade)}
 .toast[hidden]{display:none}
 @media (max-width:520px){
-  .score{width:104px;height:104px}.score b{font-size:36px}.score span{font-size:13px}
+  .score{width:104px;height:104px}.score b{font-size:36px}.score span{font-size:11px}
   .fab .add span{display:none}.fab .add{padding:0;width:58px;justify-content:center}
 }
 </style>
@@ -124,7 +153,7 @@ textarea:focus{border-color:var(--ink);outline:none}
   <header class="top">
     <h1>Lista marzeń</h1>
     <div class="top-side">
-      <div class="score" aria-label="Postęp"><b id="score-n">0/0</b><span>zrobione</span></div>
+      <div class="score" aria-label="Postęp"><b id="score-n">0/0</b><span>zrealizowane</span></div>
       <claude-share></claude-share>
     </div>
   </header>
@@ -165,6 +194,25 @@ textarea:focus{border-color:var(--ink);outline:none}
     </div>
   </form>
 </div>
+<div class="veil mid" id="dveil" hidden>
+  <div class="sheet detail" role="dialog" aria-modal="true" aria-labelledby="d-title">
+    <div class="d-cover" id="d-cover"></div>
+    <div class="d-main">
+      <span class="cat" id="d-cat"></span>
+      <h2 id="d-title"></h2>
+      <div class="count" id="d-count" hidden><b id="d-count-n"></b><span id="d-count-t"></span></div>
+      <div class="when">
+        <label class="lab" for="d-date">Planowana data realizacji</label>
+        <div class="field"><input type="date" id="d-date"><button type="button" class="lnk quiet" id="d-clear">Wyczyść datę</button></div>
+      </div>
+      <div class="d-state" id="d-state"></div>
+      <div class="row"><button type="button" class="btn" id="d-close">Zamknij</button></div>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" hidden aria-hidden="true"></canvas>
+<div class="party" id="party" hidden aria-hidden="true"><div><b>Zrealizowane!</b><i id="party-t"></i></div></div>
+<audio id="tada" src="fanfara.mp3" preload="auto"></audio>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -232,32 +280,15 @@ textarea:focus{border-color:var(--ink);outline:none}
     const im = media(d, "image"), vi = media(d, "video"), src = imgSrc(d);
 
     const cover = h("div", "cover");
-    if (src) { const i = h("img"); i.src = src; i.alt = ""; i.loading = "lazy"; cover.append(i); }
-    else {
-      const ph = h("div", "ph"); ph.append(h("b", null, CAT[d.cat] || CAT.inne));
-      const s = h("span");
-      const url = httpsOnly(im.url);
-      if (u.busy === "image") s.textContent = "Zamawiam zdjęcie w ElevenLabs…";
-      else if (im.status === "pending") s.textContent = "Zdjęcie się generuje. Zwykle trwa to pół minuty.";
-      else if (im.status === "ready" && url) { const a = h("a", null, "Zobacz zdjęcie w ElevenLabs ↗"); a.href = url; a.target = "_blank"; a.rel = "noopener"; s.append(a); }
-      else if (im.status === "failed") s.textContent = "Zdjęcie się nie udało. Spróbuj ponownie.";
-      else s.textContent = "Bez zdjęcia";
-      ph.append(s); cover.append(ph);
-    }
-    if (d.done) {
-      const st = h("div", "stamp" + (fresh.has(id) ? " fresh" : "")); fresh.delete(id);
-      st.append(h("b", null, "Zrobione"));
-      if (d.doneAt) st.append(h("i", null, new Date(d.doneAt).toLocaleDateString("pl-PL")));
-      cover.append(st);
-    }
+    fillCover(cover, id, d, fresh.has(id)); fresh.delete(id);
+    const due = d.done ? null : dueInfo(d.due);
+    if (due) cover.append(h("div", "due" + (due.late ? " late" : ""), due.text));
 
     const body = h("div", "body");
-    const chk = h("button", "check"); chk.type = "button"; chk.setAttribute("aria-pressed", String(!!d.done));
-    chk.setAttribute("aria-label", d.done ? "Cofnij odznaczenie" : "Odznacz jako zrobione");
-    chk.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    chk.onclick = () => toggle(id);
     const txt = h("div", "txt"); txt.append(h("h3", null, String(d.title || "")), h("span", "cat", CAT[d.cat] || CAT.inne));
-    body.append(chk, txt);
+    body.append(txt);
+    const open = h("button", "open"); open.type = "button"; open.onclick = () => openDetail(id);
+    open.append(cover, body);
 
     const acts = h("div", "acts");
     const btn = (label, cls, fn) => { const b = h("button", "lnk " + (cls || ""), label); b.type = "button"; b.onclick = fn; acts.append(b); return b; };
@@ -272,11 +303,41 @@ textarea:focus{border-color:var(--ink);outline:none}
       else if (u.busy === "video") acts.append(h("span", "say", "Zamawiam wideo…"));
       else if (vi.status === "pending") acts.append(h("span", "say", "Wideo się generuje…"));
       else if (mcp) btn(vi.status === "failed" ? "Wideo: spróbuj ponownie" : "Wideo", "", () => askVideo(id));
+      const iurl = httpsOnly(im.url);
+      if (!src && im.status === "ready" && iurl) { const a = h("a", "lnk", "Zdjęcie ↗"); a.href = iurl; a.target = "_blank"; a.rel = "noopener"; acts.append(a); }
       if (mcp && !src && !u.busy && (im.status === "none" || im.status === "failed")) btn("Zdjęcie", "", () => makeImage(id));
       acts.append(h("span", "sp"));
       btn("Usuń", "quiet", () => setUi(id, { ask: "del" }));
     }
-    el.append(cover, body, acts);
+    el.append(open, acts);
+  }
+
+  function fillCover(cover, id, d, isFresh) {
+    const u = ui[id] || {}, im = media(d, "image"), src = imgSrc(d);
+    if (src) { const i = h("img"); i.src = src; i.alt = ""; cover.append(i); }
+    else {
+      const ph = h("span", "ph"); ph.append(h("b", null, CAT[d.cat] || CAT.inne));
+      ph.append(h("span", null, u.busy === "image" ? "Zamawiam zdjęcie w ElevenLabs…"
+        : im.status === "pending" ? "Zdjęcie się generuje. Zwykle trwa to pół minuty."
+        : im.status === "ready" ? "Zdjęcie czeka w ElevenLabs"
+        : im.status === "failed" ? "Zdjęcie się nie udało. Spróbuj ponownie." : "Bez zdjęcia"));
+      cover.append(ph);
+    }
+    if (d.done) {
+      const st = h("span", "stamp" + (isFresh ? " fresh" : ""));
+      st.append(h("b", null, "Zrealizowane"));
+      if (d.doneAt) st.append(h("i", null, new Date(d.doneAt).toLocaleDateString("pl-PL")));
+      cover.append(st);
+    }
+  }
+  function dueInfo(s) {
+    if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    const [y, m, dd] = s.split("-").map(Number), t = new Date(), day = new Date(y, m - 1, dd);
+    const n = Math.round((day - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+    if (!isFinite(n)) return null;
+    const dn = k => k + (k === 1 ? " dzień" : " dni");
+    return { n, late: n < 0, date: day.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }),
+      text: n === 0 ? "Dziś!" : n === 1 ? "Jutro" : n > 0 ? "Za " + dn(n) : dn(-n) + " po terminie" };
   }
 
   function setUi(id, v) { if (v) ui[id] = v; else delete ui[id]; drawCard(id); }
@@ -300,6 +361,7 @@ textarea:focus{border-color:var(--ink);outline:none}
     items = next;
     for (const [id, d] of items) { const c = cards.get(id); if (!c || c.data !== d) drawCard(id); }
     drawFilters(); order(); resume();
+    if (openId) { if (items.has(openId)) drawDetail(); else closeDetail(); }
   }
 
   /* ---------- zapisy ---------- */
@@ -308,10 +370,84 @@ textarea:focus{border-color:var(--ink);outline:none}
     try { await ref(id).update(patch); return true; }
     catch (e) { toast(e && e.code === "quota_exceeded" ? "Baza listy jest pełna. Usuń coś, żeby zapisać." : "Nie udało się zapisać. Spróbuj jeszcze raz."); return false; }
   }
-  function toggle(id) {
+
+  /* ---------- widok jednego marzenia ---------- */
+  let openId = null, dAsk = null;
+  const dveil = $("dveil"), dDate = $("d-date");
+  function openDetail(id) { if (!items.has(id)) return; openId = id; dAsk = null; drawDetail(); dveil.hidden = false; $("d-close").focus(); }
+  function closeDetail() { dveil.hidden = true; openId = null; dAsk = null; }
+  function drawDetail() {
+    const id = openId, d = items.get(id); if (!d) return;
+    const cover = $("d-cover"); cover.textContent = ""; fillCover(cover, id, d, false);
+    $("d-cat").textContent = CAT[d.cat] || CAT.inne; $("d-title").textContent = String(d.title || "");
+    const due = d.done ? null : dueInfo(d.due), cnt = $("d-count");
+    cnt.hidden = !due;
+    if (due) {
+      const a = Math.abs(due.n);
+      $("d-count-n").textContent = due.n === 0 ? "Dziś" : due.n === 1 ? "Jutro" : String(a);
+      $("d-count-t").textContent = (due.n === 0 || due.n === 1 ? "" : due.late ? (a === 1 ? "dzień po terminie · " : "dni po terminie · ") : "dni do realizacji · ") + due.date;
+    }
+    const val = (typeof d.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.due)) ? d.due : "";
+    if (document.activeElement !== dDate && dDate.value !== val) dDate.value = val;
+    $("d-clear").hidden = !val;
+    const st = $("d-state"); st.textContent = "";
+    const b = (label, cls, fn) => { const x = h("button", cls, label); x.type = "button"; x.onclick = fn; st.append(x); return x; };
+    if (!d.done && dAsk === "done") {
+      st.append(h("p", null, "Na pewno zrealizowane? To duża rzecz, więc potwierdź."));
+      b("Tak, zrealizowane!", "btn main big", () => celebrate(id)); b("Jeszcze nie", "btn", () => { dAsk = null; drawDetail(); });
+    } else if (!d.done) {
+      b("Oznacz jako zrealizowane", "btn main big", () => { dAsk = "done"; drawDetail(); });
+    } else if (dAsk === "undo") {
+      st.append(h("p", null, "Cofnąć realizację? Stempel zniknie."));
+      b("Cofnij", "btn", () => { dAsk = null; save(id, { done: false, doneAt: null }); }); b("Zostaw", "btn main", () => { dAsk = null; drawDetail(); });
+    } else {
+      st.append(h("p", null, "Zrealizowane" + (d.doneAt ? " " + new Date(d.doneAt).toLocaleDateString("pl-PL") : "") + ". Gratulacje!"));
+      b("Cofnij realizację", "lnk quiet", () => { dAsk = "undo"; drawDetail(); });
+    }
+  }
+  function saveDue() { if (!openId || !db) return; const v = dDate.value; save(openId, { due: /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null }); }
+  dDate.addEventListener("change", saveDue);
+  $("d-clear").onclick = () => { dDate.value = ""; saveDue(); };
+  $("d-close").onclick = closeDetail;
+  dveil.addEventListener("pointerdown", e => { if (e.target === dveil) closeDetail(); });
+
+  function celebrate(id) {
     const d = items.get(id); if (!d || !db) return;
-    if (!d.done) fresh.add(id);
-    save(id, { done: !d.done, doneAt: d.done ? null : Date.now() });
+    const a = $("tada"); try { a.currentTime = 0; a.volume = .9; const pr = a.play(); if (pr) pr.catch(() => {}); } catch (e) {}
+    confetti();
+    $("party-t").textContent = String(d.title || ""); const party = $("party"); party.hidden = false;
+    clearTimeout(celebrate.t); celebrate.t = setTimeout(() => party.hidden = true, 5200);
+    fresh.add(id); closeDetail();
+    save(id, { done: true, doneAt: Date.now() });
+  }
+  let raf = 0;
+  function confetti() {
+    const cv = $("confetti"), ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr; cv.hidden = false;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cols = ["#CF2350", "#FFB703", "#2EC4B6", "#3A86FF", "#FFFFFF", "#FF7B00", "#8AC926", "#B5179E"];
+    const P = [], R = (a, b) => a + Math.random() * (b - a), N = calm ? 70 : 420, reach = Math.sqrt(H * 2.2 * .55 * dpr);
+    for (let i = 0; i < N; i++) {
+      const rain = i % 3 === 0, left = i % 2 === 0, ang = left ? R(-1.45, -.55) : R(-2.6, -1.7), sp = reach * R(.45, 1.25);
+      P.push({ x: rain ? R(0, W) : left ? R(-20, 40) * dpr : W - R(-20, 40) * dpr, y: rain ? R(-H * .5, -20) : H + 10,
+        vx: rain ? R(-1.5, 1.5) * dpr : Math.cos(ang) * sp, vy: rain ? R(2, 6) * dpr : Math.sin(ang) * sp,
+        w: R(10, 22) * dpr, hh: R(6, 14) * dpr, c: cols[i % cols.length], r: R(0, 6.3), vr: R(-.25, .25), f: R(0, 6.3), vf: R(.08, .22),
+        wait: rain ? R(0, 90) | 0 : (i % 4 < 2 ? 0 : 38), round: i % 7 === 0 });
+    }
+    cancelAnimationFrame(raf); let frame = 0;
+    (function tick() {
+      ctx.clearRect(0, 0, W, H); let alive = 0; frame++;
+      for (const p of P) {
+        if (p.wait > 0) { p.wait--; alive++; continue; }
+        p.vy += .55 * dpr; p.vx *= .985; p.vy *= .985; if (p.vy > 7 * dpr) p.vy = 7 * dpr + (p.vy - 7 * dpr) * .9;
+        p.x += p.vx + Math.sin(p.f) * 1.2 * dpr; p.y += p.vy; p.r += p.vr; p.f += p.vf;
+        if (p.y < H + 40 * dpr) alive++; else continue;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(1, Math.cos(p.f)); ctx.fillStyle = p.c;
+        if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.hh * .7, 0, 6.3); ctx.fill(); } else ctx.fillRect(-p.w / 2, -p.hh / 2, p.w, p.hh);
+        ctx.restore();
+      }
+      if (alive && frame < 600) raf = requestAnimationFrame(tick); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
+    })();
   }
   async function remove(id) {
     try { await ref(id).delete(); } catch (e) { toast("Nie udało się usunąć. Spróbuj jeszcze raz."); setUi(id, null); }
@@ -421,7 +557,7 @@ textarea:focus{border-color:var(--ink);outline:none}
   $("f-mic").onclick = talk;
   $("f-cancel").onclick = closeSheet;
   veil.addEventListener("pointerdown", e => { if (e.target === veil) closeSheet(); });
-  addEventListener("keydown", e => { if (e.key === "Escape" && !veil.hidden) closeSheet(); });
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!veil.hidden) closeSheet(); else if (!dveil.hidden) closeDetail(); });
   ta.addEventListener("input", () => { if (!pickedCat) drawCats(); });
   try { if (localStorage.getItem("bl-gen") === "0") $("f-gen").checked = false; } catch (e) {}
   $("f-gen").addEventListener("change", e => { try { localStorage.setItem("bl-gen", e.target.checked ? "1" : "0"); } catch (x) {} });
@@ -475,6 +611,6 @@ textarea:focus{border-color:var(--ink);outline:none}
   });
 })();
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not(#d-date):not(#f-gen),textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
