@@ -70,7 +70,7 @@
   const VIEWS = ["home", "swipe", "save", "list", "shared", "plan"];
   let view = "";
   function show(v) {
-    view = v;
+    view = v; document.body.dataset.view = v;
     for (const n of VIEWS) $("v-" + n).hidden = n !== v;
     $("fab").hidden = v !== "list";
     $("free").hidden = !!user;
@@ -89,7 +89,7 @@
   function startSwipe() {
     const have = new Set(items.map(i => i.key).filter(Boolean));
     if (!user) { picks = []; ls.set("bl-picks", picks); }
-    queue = DREAMS.filter(d => !have.has(d.key)); if (!user) queue = queue.slice(0, 20); pos = 0;
+    queue = DREAMS.filter(d => !have.has(d.key)); if (!user) queue = queue.slice(0, 10); pos = 0;
     show("swipe"); drawDeck();
   }
   function drawDeck() {

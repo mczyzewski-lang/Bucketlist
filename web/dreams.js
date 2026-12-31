@@ -1,6 +1,6 @@
 // Talia kart do wyboru. key jest stały: po nim rozpoznajemy, co ktoś już ma na liście.
-// Pierwsze 20 kart to tura startowa: najpopularniejsze marzenia i kilka niszowych,
-// które większość odrzuci. Reszta pojawia się po zalogowaniu w „Dobierz marzenia z kart”.
+// Pierwsze 10 kart to tura startowa: popularne marzenia i dwa niszowe, które większość odrzuci.
+// Reszta pojawia się po zalogowaniu w „Dobierz marzenia z kart”.
 window.BL_DREAMS = [
   { key: "zorza", title: "Zobaczyć zorzę polarną spod szklanej kopuły w Norwegii", cat: "natura" },
   { key: "malediwy", title: "Zamieszkać w domku na wodzie na Malediwach", cat: "podroze" },
@@ -11,6 +11,8 @@ window.BL_DREAMS = [
   { key: "balon", title: "Polecieć balonem o wschodzie słońca", cat: "przezycia" },
   { key: "saksofon", title: "Nauczyć się grać na saksofonie", cat: "umiejetnosci" },
   { key: "delfiny", title: "Popływać z delfinami na otwartym oceanie", cat: "natura" },
+  { key: "machupicchu", title: "Wejść o wschodzie słońca na Machu Picchu", cat: "podroze" },
+
   { key: "route66", title: "Przejechać Stany drogą Route 66", cat: "podroze" },
   { key: "piramidy", title: "Stanąć pod piramidami w Gizie", cat: "podroze" },
   { key: "papryczka", title: "Zjeść najostrzejszą papryczkę świata", cat: "inne" },
@@ -21,8 +23,6 @@ window.BL_DREAMS = [
   { key: "rafa", title: "Nurkować na Wielkiej Rafie Koralowej", cat: "natura" },
   { key: "ksiazka", title: "Napisać książkę", cat: "umiejetnosci" },
   { key: "santorini", title: "Obejrzeć zachód słońca na Santorini", cat: "podroze" },
-  { key: "machupicchu", title: "Wejść o wschodzie słońca na Machu Picchu", cat: "podroze" },
-
   { key: "islandia", title: "Objechać Islandię kamperem", cat: "podroze" },
   { key: "koncert", title: "Zobaczyć ulubiony zespół na wielkim stadionie", cat: "przezycia" },
   { key: "kanion", title: "Stanąć na krawędzi Wielkiego Kanionu", cat: "natura" },
