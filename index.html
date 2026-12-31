@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lista marzeń</title>
-<meta name="claude:search" content="Osobista bucket lista: kafelki ze zdjęciami rzeczy do zrobienia w życiu, podzielone na kategorie. Nowe pozycje dodaje się tekstem albo głosem z pływającego przycisku, a zrobione potwierdza się w widoku pozycji, z konfetti i fanfarą; można też ustawić datę i widzieć licznik dni. Zdjęcia i wideo do pozycji zamawia się w ElevenLabs.">
+<meta name="claude:search" content="Osobista bucket lista: kafelki ze zdjęciami rzeczy do zrobienia w życiu, podzielone na kategorie. Nowe pozycje dodaje się tekstem albo głosem z pływającego przycisku, a zrobione potwierdza się w widoku pozycji, z konfetti i fanfarą; można też ustawić datę i widzieć licznik dni. Pod listą są propozycje ze zdjęciami do wzięcia jednym kliknięciem. Zdjęcia i wideo do pozycji zamawia się w ElevenLabs.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -84,6 +84,11 @@ h1{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size
 .lnk.go{color:var(--stamp)}
 .acts .say{padding:6px 7px;color:var(--muted)}
 
+.ideas{display:flex;flex-direction:column;gap:14px;margin-top:22px;padding-top:26px;border-top:1.5px dashed var(--line)}
+.ideas[hidden]{display:none}
+.ideas h2{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(38px,7vw,60px);line-height:.9;margin:0}
+.ideas p{margin:0;color:var(--muted);max-width:60ch}
+.idea .body{padding-bottom:2px}
 /* pływające przyciski */
 .fab{position:fixed;right:20px;bottom:20px;display:flex;gap:10px;align-items:center;z-index:5}
 .fab button{border:0;border-radius:999px;height:58px;box-shadow:0 8px 24px var(--shade),0 1px 0 var(--shade)}
@@ -159,6 +164,11 @@ input[type=date]{font:inherit;color:inherit;background:var(--paper);border:1.5px
   </header>
   <nav class="filters" id="filters" aria-label="Kategorie"></nav>
   <main class="grid" id="grid"><p class="note" id="note">Wczytuję listę…</p></main>
+  <section class="ideas" id="ideas-sec" hidden aria-labelledby="ideas-t">
+    <h2 id="ideas-t">Propozycje</h2>
+    <p>Pomysły dobrane do Twojej listy. Weź te, które Cię ciągną, resztę odrzuć.</p>
+    <div class="grid" id="ideas"></div>
+  </section>
 </div>
 
 <div class="fab" id="fab">
@@ -362,6 +372,36 @@ input[type=date]{font:inherit;color:inherit;background:var(--paper);border:1.5px
     for (const [id, d] of items) { const c = cards.get(id); if (!c || c.data !== d) drawCard(id); }
     drawFilters(); order(); resume();
     if (openId) { if (items.has(openId)) drawDetail(); else closeDetail(); }
+  }
+
+  /* ---------- propozycje ---------- */
+  function onIdeas(snap) {
+    const box = $("ideas"); box.textContent = ""; let n = 0;
+    for (const doc of snap.docs) {
+      const d = doc.data(); if (!d || !d.title) continue; n++;
+      const id = doc.id, el = h("article", "card idea"), cover = h("div", "cover");
+      fillCover(cover, id, { cat: d.cat, img: d.img }, false);
+      const body = h("div", "body"), txt = h("div", "txt");
+      txt.append(h("h3", null, String(d.title)), h("span", "cat", CAT[d.cat] || CAT.inne)); body.append(txt);
+      const acts = h("div", "acts");
+      const take = h("button", "lnk go", "Dodaj do listy"); take.type = "button";
+      const drop = h("button", "lnk quiet", "Odrzuć"); drop.type = "button";
+      take.onclick = async () => {
+        take.disabled = drop.disabled = true;
+        try {
+          const item = { title: String(d.title), cat: CAT[d.cat] ? d.cat : "inne", done: false, doneAt: null, createdAt: Date.now() };
+          if (typeof d.img === "string") item.img = d.img;
+          await db.doc("items/" + id).set(item); await db.doc("ideas/" + id).delete();
+          toast("Dodane do listy.");
+        } catch (e) { toast("Nie udało się dodać. Spróbuj jeszcze raz."); take.disabled = drop.disabled = false; }
+      };
+      drop.onclick = async () => {
+        take.disabled = drop.disabled = true;
+        try { await db.doc("ideas/" + id).delete(); } catch (e) { toast("Nie udało się odrzucić. Spróbuj jeszcze raz."); take.disabled = drop.disabled = false; }
+      };
+      acts.append(take, h("span", "sp"), drop); el.append(cover, body, acts); box.append(el);
+    }
+    $("ideas-sec").hidden = n === 0;
   }
 
   /* ---------- zapisy ---------- */
@@ -591,6 +631,7 @@ input[type=date]{font:inherit;color:inherit;background:var(--paper);border:1.5px
     db = d;
     if (!db) { clearTimeout(loadT); note.textContent = "Lista jest dostępna po zalogowaniu w Claude."; $("fab").hidden = true; return; }
     db.collection("items").onSnapshot(onSnap, () => { clearTimeout(loadT); if (!loaded) note.textContent = "Nie udało się wczytać listy. Otwórz stronę ponownie."; else toast("Utracono połączenie z listą. Otwórz stronę ponownie."); });
+    db.collection("ideas").onSnapshot(onIdeas, () => {});
   });
   use("mcp").then(m => {
     mcp = m; if (!mcp) return;
