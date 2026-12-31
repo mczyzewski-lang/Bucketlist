@@ -1,0 +1,7 @@
+:{$PORT:8080} {
+	root * /srv
+	encode gzip
+	file_server
+	@assets path /img/* /vendor/* *.mp3
+	header @assets Cache-Control "public, max-age=604800"
+}

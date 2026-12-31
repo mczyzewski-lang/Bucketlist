@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>BucketPact – zaplanuj marzenia na całe życie</title>
+<title>Lista marzeń – bezpłatna, przez BucketPact.com</title>
 <meta name="claude:search" content="BucketPact, publiczna wersja Listy marzeń: darmowa bucket lista. Na starcie przesuwa się karty ze zdjęciami jak w aplikacji randkowej, w prawo to, co chce się zrobić. Potem zapisuje się listę imieniem i e-mailem, ustawia daty z licznikiem dni, odznacza zrealizowane z konfetti i dzieli się listą z innymi.">
 <meta name="description" content="Darmowa bucket lista. Przesuwaj karty, wybieraj marzenia, ustawiaj daty i odliczaj dni do realizacji.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,16 +14,20 @@
 <body>
 <div class="wrap">
   <header class="bar">
-    <button type="button" class="brand" id="brand"><img src="logo.svg" alt="" width="40" height="40"><span>Bucket<b>Pact</b></span></button>
+    <button type="button" class="brand" id="brand"><img src="logo.svg" alt="" width="40" height="40"><span class="bn">Lista marzeń<small>przez Bucket<b>Pact</b>.com</small></span></button>
+    <span class="free" id="free">Bezpłatna</span>
     <div class="who" id="who" hidden><span id="who-name"></span><button type="button" class="lnk quiet" id="logout">Wyloguj</button></div>
   </header>
 
-  <section class="hero" id="v-home" hidden>
+  <section class="home" id="v-home" hidden>
+   <div class="hero">
     <div>
+      <span class="eyebrow">Bezpłatna lista marzeń</span>
       <h1>Zaplanuj marzenia na całe życie</h1>
-      <p>Przesuwaj karty: w prawo to, o czym marzysz, w lewo resztę. Zapisz listę, ustaw daty i odliczaj dni do realizacji.</p>
+      <p>Wybierz, o czym marzysz, rozłóż to na lata i zawrzyj pakt z bliskimi, żeby naprawdę to zrobić. Bezpłatnie, bez karty.</p>
       <div class="cta">
-        <button type="button" class="btn main big" id="start" style="flex:none">Wybieram marzenia</button>
+        <button type="button" class="btn main big glare" id="start" style="flex:none">Wybieram marzenia bezpłatnie</button>
+        <button type="button" class="btn" id="how-go">Jak to działa?</button>
         <button type="button" class="lnk" id="have">Mam już listę</button>
       </div>
     </div>
@@ -31,6 +35,53 @@
       <img src="img/balon.jpg" alt=""><img src="img/zorza.jpg" alt=""><img src="img/tango.jpg" alt="">
       <span class="stamp"><b>Zrealizowane</b><i>kiedyś. na pewno.</i></span>
     </div>
+   </div>
+
+   <div class="how" id="how">
+    <h2>Jak to działa?</h2>
+    <p class="how-lead">Marzenie, o którym nikt nie wie, najłatwiej odłożyć na „kiedyś”. Dlatego tutaj zawierasz pakt.</p>
+    <div class="how-grid">
+      <ol class="how-steps" id="how-steps">
+        <li><button type="button"><i>1</i><span><b>Zawalcz o swoje marzenia</b><em>Przesuwaj karty i wybierz to, czego naprawdę chcesz. Bez „może kiedyś”.</em></span></button></li>
+        <li><button type="button"><i>2</i><span><b>Stwórz swoją listę marzeń</b><em>Rozłóż marzenia na lata, które masz przed sobą, i daj pierwszemu termin.</em></span></button></li>
+        <li><button type="button"><i>3</i><span><b>Zawrzyj pakt</b><em>Udostępnij listę partnerowi, partnerce, przyjaciołom albo rodzicom. Niech trzymają Cię za słowo.</em></span></button></li>
+        <li><button type="button"><i>4</i><span><b>Realizuj i odhaczaj</b><em>Każde spełnione marzenie dostaje stempel. Twoi ludzie to zobaczą.</em></span></button></li>
+      </ol>
+      <div class="how-stage" id="how-stage" aria-hidden="true">
+        <div class="scene s1">
+          <div class="mini back"><img src="img/balon.jpg" alt=""></div>
+          <div class="mini top"><img src="img/zorza.jpg" alt=""><span>Chcę!</span></div>
+        </div>
+        <div class="scene s2">
+          <div class="row"><img src="img/spadochron.jpg" alt=""><u></u><s>2027</s></div>
+          <div class="row"><img src="img/zorza.jpg" alt=""><u></u><s>2029</s></div>
+          <div class="row"><img src="img/safari.jpg" alt=""><u></u><s>2032</s></div>
+          <div class="row"><img src="img/machupicchu.jpg" alt=""><u></u><s>2035</s></div>
+        </div>
+        <div class="scene s3">
+          <svg viewBox="0 0 400 300">
+            <g class="lines" fill="none" stroke="#F8FAFB" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 7">
+              <path d="M200 150L78 62"/><path d="M200 150L322 62"/><path d="M200 150L78 238"/><path d="M200 150L322 238"/>
+            </g>
+            <g class="ppl" font-family="Figtree,sans-serif" font-weight="700" font-size="13" text-anchor="middle" fill="#10262E">
+              <g><circle cx="78" cy="62" r="38" fill="#F8FAFB"/><text x="78" y="67">Partner</text></g>
+              <g><circle cx="322" cy="62" r="38" fill="#F8FAFB"/><text x="322" y="67">Przyjaciele</text></g>
+              <g><circle cx="78" cy="238" r="38" fill="#F8FAFB"/><text x="78" y="243">Rodzice</text></g>
+              <g><circle cx="322" cy="238" r="38" fill="#F8FAFB"/><text x="322" y="243">Rodzeństwo</text></g>
+            </g>
+            <g class="me"><circle cx="200" cy="150" r="50" fill="#CF2350"/><text x="200" y="146" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="19" fill="#fff">Ty</text><text x="200" y="166" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="600" font-size="12" fill="#fff">i Twoja lista</text></g>
+          </svg>
+          <span class="pact">Pakt zawarty</span>
+        </div>
+        <div class="scene s4">
+          <div class="mini done"><img src="img/tango.jpg" alt=""><span class="stamp"><b>Zrealizowane</b></span></div>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="how-bar"><b id="how-prog"></b></div>
+      </div>
+    </div>
+    <button type="button" class="btn main big glare" id="start2" style="flex:none;align-self:center">Tworzę swoją listę bezpłatnie</button>
+   </div>
   </section>
 
   <section class="swipe" id="v-swipe" hidden>
@@ -52,7 +103,7 @@
     <div class="pop" role="dialog" aria-modal="true" aria-labelledby="save-t">
     <form class="form" id="auth">
       <button type="button" class="x" id="save-x" aria-label="Wróć do kart"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <h2 id="save-t">Zapisz swoją listę</h2>
+      <h2 id="save-t">Zapisz swoją listę bezpłatnie</h2>
       <p class="lead" id="save-lead"></p>
       <button type="button" class="btn google" id="a-google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.700-1 7.600-2.800l-3.700-2.900c-1 .7-2.300 1.100-3.900 1.100-3 0-5.500-2-6.400-4.700H1.800v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.600 14.200a6.900 6.900 0 0 1 0-4.400v-3H1.800a11.500 11.500 0 0 0 0 10.400l3.800-3z"/><path fill="#EA4335" d="M12 5.100c1.700 0 3.200.6 4.400 1.700l3.300-3.300A11.500 11.500 0 0 0 1.800 6.800l3.800 3C6.500 7.100 9 5.100 12 5.100z"/></svg>Zarejestruj się przez Google</button>
       <div class="or" id="a-or">albo e-mailem</div>
@@ -96,7 +147,7 @@
       <h1 id="sh-title">Lista marzeń</h1>
       <div class="score" aria-label="Postęp"><b id="sh-score">0/0</b><span>zrealizowane</span></div>
     </div>
-    <div class="tools"><p class="msg" id="sh-lead" style="font-size:17px"></p><button type="button" class="btn main" id="sh-start">Stwórz swoją listę</button></div>
+    <div class="tools"><p class="msg" id="sh-lead" style="font-size:17px"></p><button type="button" class="btn main" id="sh-start">Stwórz swoją listę bezpłatnie</button></div>
     <div class="grid" id="sh-grid"></div>
   </section>
 

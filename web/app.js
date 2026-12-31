@@ -73,6 +73,7 @@
     view = v;
     for (const n of VIEWS) $("v-" + n).hidden = n !== v;
     $("fab").hidden = v !== "list";
+    $("free").hidden = !!user;
     document.body.classList.toggle("modal", v === "save");
     if (v !== "plan") stopYears();
     if (v !== "swipe") { $("savebar").hidden = true; document.body.classList.remove("has-save"); }
@@ -108,7 +109,7 @@
     $("yes").disabled = $("no").disabled = !left;
     const fin = $("finish"), sbar = $("savebar");
     if (user) { sbar.hidden = false; fin.textContent = "Gotowe, wróć do listy"; }
-    else { sbar.hidden = !picks.length; fin.textContent = "Zapisz listę (" + picks.length + ")"; }
+    else { sbar.hidden = !picks.length; fin.textContent = "Zapisz listę bezpłatnie (" + picks.length + ")"; }
     if (!left) {
       const end = h("p", "note", queue.length ? (user ? "To wszystkie karty. Resztę marzeń dopisz po swojemu." : picks.length ? "To wszystkie karty." : "Nic nie trafiło na listę. Przejrzyj karty jeszcze raz albo dopisz własne marzenia po zapisaniu.") : "Masz już na liście wszystko z naszych kart.");
       deck.append(end);
@@ -152,6 +153,27 @@
   $("no").onclick = () => decide(false);
   $("finish").onclick = () => { if (user) openList(); else if (picks.length) openSave(); else startSwipe(); };
   $("start").onclick = startSwipe;
+  $("start2").onclick = startSwipe;
+
+  /* ---------- „Jak to działa?”: cztery sceny, które same się zmieniają ---------- */
+  (() => {
+    const steps = [...$("how-steps").children], scenes = [...$("how-stage").querySelectorAll(".scene")], prog = $("how-prog");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, DUR = 4200;
+    let cur = -1, timer = 0, seen = false;
+    const go = (i, auto) => {
+      cur = (i + steps.length) % steps.length;
+      steps.forEach((s, k) => s.classList.toggle("on", k === cur));
+      scenes.forEach((s, k) => { s.classList.remove("on"); if (k === cur) { void s.offsetWidth; s.classList.add("on"); } });
+      prog.style.transition = "none"; prog.style.width = "0"; clearTimeout(timer);
+      if (calm || !auto) { prog.style.width = ((cur + 1) / steps.length * 100) + "%"; return; }
+      void prog.offsetWidth; prog.style.transition = "width " + DUR + "ms linear"; prog.style.width = "100%";
+      timer = setTimeout(() => go(cur + 1, true), DUR);
+    };
+    steps.forEach((s, k) => s.firstElementChild.onclick = () => go(k, false));
+    go(0, false);
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting && !seen) { seen = true; go(0, true); } else if (!e.isIntersecting) { clearTimeout(timer); seen = false; } } }, { threshold: .35 }).observe($("how-stage"));
+    $("how-go").onclick = () => $("how").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  })();
   $("more").onclick = startSwipe;
   $("have").onclick = () => { picks = []; ls.set("bl-picks", picks); openSave(); };
 
@@ -164,7 +186,7 @@
       const body = h("div", "body"), txt = h("div", "txt"); txt.append(h("h3", null, d.title), h("span", "cat", CAT[d.cat] || CAT.inne)); body.append(txt); el.append(cover, body); box.append(el);
     }
     $("ghost-n").textContent = "0/" + chosen.length;
-    $("save-t").textContent = chosen.length ? "Zapisz swoją listę" : "Wróć do swojej listy";
+    $("save-t").textContent = chosen.length ? "Zapisz swoją listę bezpłatnie" : "Wróć do swojej listy";
     $("save-lead").textContent = chosen.length
       ? "Na liście czeka " + chosen.length + " " + (chosen.length === 1 ? "marzenie" : chosen.length < 5 ? "marzenia" : "marzeń") + ". Podaj imię i e-mail, a lista będzie na Ciebie czekać na każdym urządzeniu."
       : "Podaj e-mail, na który masz zapisaną listę. Wyślemy link do logowania.";

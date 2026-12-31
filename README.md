@@ -10,7 +10,7 @@
 2. Authentication → Providers: włącz Email (magic link) i Google (wymaga Client ID i Secret z Google Cloud Console).
 3. Authentication → URL Configuration: wpisz adres strony jako Site URL i Redirect URL.
 4. Settings → API: skopiuj Project URL i klucz `anon` do `web/config.js`.
-5. Wystaw katalog `web/` na dowolnym hostingu statycznym (Vercel, Netlify, Cloudflare Pages: katalog główny `web`, bez komendy budowania).
+5. Railway: w katalogu głównym jest `Dockerfile` (Caddy serwujący `web/` na porcie `$PORT`); w ustawieniach usługi wybierz gałąź z kodem. Inny hosting: wystaw katalog `web/` na dowolnym hostingu statycznym (Vercel, Netlify, Cloudflare Pages: katalog główny `web`, bez komendy budowania).
 
 Bez kluczy w `web/config.js` aplikacja działa w trybie podglądu: lista zapisuje się tylko w przeglądarce.
 
