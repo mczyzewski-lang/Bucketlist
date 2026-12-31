@@ -256,3 +256,16 @@ body.has-save .wrap{padding-bottom:110px}
 .due.plan{background:rgba(16,38,46,.82);color:#fff}
 
 .brand b{color:var(--stamp);font-weight:900}
+
+/* ---------- zapis listy: okno nad rozmytą listą ---------- */
+.save{display:block}
+.save .ghost{display:flex;flex-direction:column;gap:22px;filter:blur(7px);opacity:.75;pointer-events:none;user-select:none;max-height:calc(100dvh - 120px);overflow:hidden}
+.save .pop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:color-mix(in srgb,var(--paper) 45%,transparent)}
+.save .pop .form{position:relative;width:min(440px,100%);border-radius:20px;padding:26px 22px 22px;box-shadow:0 24px 70px rgba(6,16,20,.35);animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:translateY(18px) scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.save .pop .form{animation:none}}
+.save .pop h2{text-align:left;font-size:clamp(30px,7vw,40px);padding-right:36px}
+.save .pop .lead{margin:0;color:var(--muted);font-size:15px}
+.save .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--paper);display:grid;place-items:center;padding:0;color:var(--ink)}
+.save .x .ico{width:18px;height:18px}
+body.modal{overflow:hidden}

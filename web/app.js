@@ -73,6 +73,7 @@
     view = v;
     for (const n of VIEWS) $("v-" + n).hidden = n !== v;
     $("fab").hidden = v !== "list";
+    document.body.classList.toggle("modal", v === "save");
     if (v !== "plan") stopYears();
     if (v !== "swipe") { $("savebar").hidden = true; document.body.classList.remove("has-save"); }
     const bar = v === "list" && items.length > 0; $("sharebar").hidden = !bar; document.body.classList.toggle("has-share", bar);
@@ -158,7 +159,11 @@
   function openSave() {
     const box = $("picks"); box.textContent = "";
     const chosen = DREAMS.filter(d => picks.includes(d.key));
-    for (const d of chosen) { const i = h("img"); i.src = d.img; i.alt = d.title; i.title = d.title; box.append(i); }
+    for (const d of (chosen.length ? chosen : DREAMS.slice(0, 6))) {
+      const el = h("article", "card"), cover = h("div", "cover"); fillCover(cover, d, false);
+      const body = h("div", "body"), txt = h("div", "txt"); txt.append(h("h3", null, d.title), h("span", "cat", CAT[d.cat] || CAT.inne)); body.append(txt); el.append(cover, body); box.append(el);
+    }
+    $("ghost-n").textContent = "0/" + chosen.length;
     $("save-t").textContent = chosen.length ? "Zapisz swoją listę" : "Wróć do swojej listy";
     $("save-lead").textContent = chosen.length
       ? "Na liście czeka " + chosen.length + " " + (chosen.length === 1 ? "marzenie" : chosen.length < 5 ? "marzenia" : "marzeń") + ". Podaj imię i e-mail, a lista będzie na Ciebie czekać na każdym urządzeniu."
@@ -167,6 +172,7 @@
     $("a-msg").className = "msg";
     show("save");
   }
+  $("save-x").onclick = () => { if (picks.length) { show("swipe"); drawDeck(); } else show("home"); };
   const pending = () => ({ name: $("a-name").value.trim().slice(0, 60), newsletter: $("a-news").checked });
   $("auth").addEventListener("submit", async e => {
     e.preventDefault();
