@@ -1,0 +1,9 @@
+{
+  "name": "lista-marzen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lista marzeń (BucketPact): statyczna aplikacja i API na Postgresie",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "pg": "^8.13.1" }
+}

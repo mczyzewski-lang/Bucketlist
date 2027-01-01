@@ -11,8 +11,7 @@
   ];
   const guessCat = t => { t = t.toLowerCase(); for (const [id, re] of GUESS) if (re.test(t)) return id; return "inne"; };
   const DREAMS = window.BL_DREAMS || [];
-  const CFG = window.BL_CONFIG || {};
-  const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+  let LIVE = false, googleOn = false;   // LIVE: serwer z bazą odpowiada pod /api; inaczej tryb podglądu w przeglądarce
 
   const $ = id => document.getElementById(id);
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -27,9 +26,14 @@
   const okDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "x" + Date.now() + Math.random().toString(16).slice(2));
 
-  /* ---------- dane: Supabase albo tryb podglądu w przeglądarce ---------- */
-  let sharedBoot = false;
-  let sb = null, user = null;          // user: {id, email, name}
+  /* ---------- dane: własny serwer (/api) albo tryb podglądu w przeglądarce ---------- */
+  let user = null;                     // user: {id, email, name, birthYear, shareId}
+  async function api(method, path, body) {
+    const r = await fetch(path, { method, credentials: "same-origin", headers: method === "GET" ? {} : { "Content-Type": "application/json" }, body: method === "GET" ? undefined : JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "http"); e.code = j.error; e.status = r.status; throw e; }
+    return j;
+  }
   let items = [];                      // {id,key,title,cat,img,done,doneAt,due,createdAt}
   const fromRow = r => ({ id: r.id, key: r.key, title: r.title, cat: r.cat, img: r.img, done: !!r.done,
     doneAt: r.done_at ? Date.parse(r.done_at) : null, due: r.due || null, planYear: r.plan_year || null, createdAt: Date.parse(r.created_at) || 0 });
@@ -40,26 +44,19 @@
     if ("due" in p) r.due = p.due; if ("planYear" in p) r.plan_year = p.planYear; return r;
   };
   const store = {
-    async load() {
-      if (!LIVE) { items = ls.get("bl-items", []); return; }
-      const { data, error } = await sb.from("dreams").select("*");
-      if (error) throw error; items = data.map(fromRow);
-    },
+    async load() { items = LIVE ? (await api("GET", "/api/dreams")).dreams : ls.get("bl-items", []); },
     async add(list) {
       if (!list.length) return;
-      if (!LIVE) { for (const d of list) items.push(Object.assign({ id: uid(), done: false, doneAt: null, due: null, createdAt: Date.now() }, d)); ls.set("bl-items", items); return; }
-      const keyed = list.filter(d => d.key).map(toRow), free = list.filter(d => !d.key).map(toRow);
-      if (keyed.length) { const { error } = await sb.from("dreams").upsert(keyed, { onConflict: "user_id,key", ignoreDuplicates: true }); if (error) throw error; }
-      if (free.length) { const { error } = await sb.from("dreams").insert(free); if (error) throw error; }
-      await store.load();
+      if (LIVE) { items = (await api("POST", "/api/dreams", { list })).dreams; return; }
+      for (const d of list) items.push(Object.assign({ id: uid(), done: false, doneAt: null, due: null, createdAt: Date.now() }, d)); ls.set("bl-items", items);
     },
     async update(id, patch) {
       const it = items.find(x => x.id === id); if (!it) return;
-      if (LIVE) { const { error } = await sb.from("dreams").update(toRow(patch)).eq("id", id); if (error) throw error; }
+      if (LIVE) await api("PATCH", "/api/dreams/" + id, patch);
       Object.assign(it, patch); if (!LIVE) ls.set("bl-items", items);
     },
     async remove(id) {
-      if (LIVE) { const { error } = await sb.from("dreams").delete().eq("id", id); if (error) throw error; }
+      if (LIVE) await api("DELETE", "/api/dreams/" + id);
       items = items.filter(x => x.id !== id); if (!LIVE) ls.set("bl-items", items);
     }
   };
@@ -186,53 +183,53 @@
       const body = h("div", "body"), txt = h("div", "txt"); txt.append(h("h3", null, d.title), h("span", "cat", CAT[d.cat] || CAT.inne)); body.append(txt); el.append(cover, body); box.append(el);
     }
     $("ghost-n").textContent = "0/" + chosen.length;
-    $("save-t").textContent = chosen.length ? "Zapisz swoją listę bezpłatnie" : "Wróć do swojej listy";
-    $("save-lead").textContent = chosen.length
-      ? "Na liście czeka " + chosen.length + " " + (chosen.length === 1 ? "marzenie" : chosen.length < 5 ? "marzenia" : "marzeń") + ". Podaj imię i e-mail, a lista będzie na Ciebie czekać na każdym urządzeniu."
-      : "Podaj e-mail, na który masz zapisaną listę. Wyślemy link do logowania.";
-    $("a-msg").textContent = LIVE ? "" : "Tryb podglądu: lista zapisze się tylko w tej przeglądarce, a e-mail nigdzie nie trafi.";
-    $("a-msg").className = "msg";
+    setAuthMode(chosen.length ? "signup" : "login", chosen.length);
     show("save");
   }
+  let authMode = "signup";
+  function setAuthMode(mode, n) {
+    authMode = LIVE ? mode : "signup"; const login = authMode === "login";
+    if (n == null) n = picks.length;
+    $("save-t").textContent = login ? "Zaloguj się do swojej listy" : n ? "Zapisz swoją listę bezpłatnie" : "Załóż listę bezpłatnie";
+    $("save-lead").textContent = login ? "Podaj e-mail i hasło, którymi zapisana jest Twoja lista."
+      : n ? "Na liście czeka " + n + " " + (n === 1 ? "marzenie" : n < 5 ? "marzenia" : "marzeń") + ". Załóż bezpłatne konto, a lista będzie na Ciebie czekać na każdym urządzeniu."
+      : "Załóż bezpłatne konto, a potem wybierz marzenia z kart.";
+    $("a-name-l").hidden = login; $("a-name").required = !login; $("a-news-l").hidden = login;
+    $("a-pass-l").hidden = !LIVE; $("a-pass").required = LIVE; $("a-pass").autocomplete = login ? "current-password" : "new-password";
+    $("a-send").textContent = login ? "Zaloguj się" : "Zapisz listę bezpłatnie";
+    $("a-mode").hidden = !LIVE; $("a-mode").textContent = login ? "Nie mam konta, zakładam bezpłatnie" : "Mam już konto, loguję się";
+    $("a-google").hidden = $("a-or").hidden = !(LIVE && googleOn);
+    $("a-msg").className = "msg"; $("a-msg").textContent = LIVE ? "" : "Tryb podglądu: lista zapisze się tylko w tej przeglądarce, a e-mail nigdzie nie trafi.";
+  }
+  $("a-mode").onclick = () => setAuthMode(authMode === "login" ? "signup" : "login");
   $("save-x").onclick = () => { if (picks.length) { show("swipe"); drawDeck(); } else show("home"); };
   const pending = () => ({ name: $("a-name").value.trim().slice(0, 60), newsletter: $("a-news").checked });
   $("auth").addEventListener("submit", async e => {
     e.preventDefault();
-    const p = pending(), email = $("a-email").value.trim(), msg = $("a-msg"), btn = $("a-send");
-    if (!p.name || !email) return;
+    const p = pending(), email = $("a-email").value.trim(), pass = $("a-pass").value, msg = $("a-msg"), btn = $("a-send"), login = authMode === "login";
+    if (!email || (!login && !p.name)) return;
     if (!LIVE) { ls.set("bl-user", { id: "local", email, name: p.name }); user = ls.get("bl-user"); await afterLogin(); return; }
-    btn.disabled = true; ls.set("bl-pending", p);
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo(), data: { name: p.name, newsletter: p.newsletter } } });
-    btn.disabled = false;
-    if (error) { msg.className = "msg"; msg.textContent = "Nie udało się wysłać linku. Sprawdź adres i spróbuj jeszcze raz."; return; }
-    msg.className = "msg ok"; msg.textContent = "Sprawdź skrzynkę: link do logowania poszedł na " + email + ". Otwórz go w tej przeglądarce.";
+    msg.className = "msg";
+    if (!login && pass.length < 8) { msg.textContent = "Hasło musi mieć co najmniej 8 znaków."; return; }
+    btn.disabled = true;
+    try {
+      user = (login ? await api("POST", "/api/login", { email, password: pass }) : await api("POST", "/api/signup", { email, password: pass, name: p.name, newsletter: p.newsletter })).user;
+      $("a-pass").value = ""; btn.disabled = false; await afterLogin();
+    } catch (err) {
+      btn.disabled = false;
+      if (err.code === "exists") { setAuthMode("login"); msg.textContent = "Ten e-mail ma już konto. Wpisz hasło, żeby się zalogować."; }
+      else msg.textContent = err.code === "bad" ? "Nieprawidłowy e-mail lub hasło." : err.code === "google" ? "To konto loguje się przyciskiem Google."
+        : err.code === "password" ? "Hasło musi mieć co najmniej 8 znaków." : err.code === "fields" ? "Sprawdź imię i adres e-mail."
+        : err.code === "slow" ? "Za dużo prób. Spróbuj ponownie za kilka minut." : "Coś poszło nie tak. Spróbuj jeszcze raz.";
+    }
   });
-  $("a-google").onclick = async () => {
-    if (!LIVE) { $("a-msg").textContent = "Tryb podglądu: rejestracja przez Google zadziała po podłączeniu bazy. Tutaj wpisz imię i dowolny e-mail."; return; }
-    ls.set("bl-pending", { name: "", newsletter: $("a-news").checked });
-    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectTo() } });
-    if (error) { $("a-msg").className = "msg"; $("a-msg").textContent = "Logowanie przez Google nie zadziałało. Spróbuj e-mailem."; }
-  };
+  $("a-google").onclick = () => { location.href = "/api/auth/google?nl=" + ($("a-news").checked ? 1 : 0); };
   $("logout").onclick = async () => {
-    if (LIVE) await sb.auth.signOut(); else ls.del("bl-user");
+    if (LIVE) { try { await api("POST", "/api/logout"); } catch (e) {} } else ls.del("bl-user");
     user = null; items = []; show("home");
   };
   async function afterLogin() {
     try {
-      if (LIVE) {
-        const p = ls.get("bl-pending", null);
-        if (p) {
-          const patch = { newsletter: !!p.newsletter, newsletter_at: p.newsletter ? new Date().toISOString() : null };
-          if (p.name) patch.name = p.name;
-          const { data: cur } = await sb.from("profiles").select("name,newsletter").eq("id", user.id).maybeSingle();
-          if (cur && cur.newsletter && !p.newsletter) { delete patch.newsletter; delete patch.newsletter_at; }   // logowanie bez zaznaczenia nie cofa wcześniejszej zgody
-          if (Object.keys(patch).length) await sb.from("profiles").update(patch).eq("id", user.id);
-          ls.del("bl-pending");
-        }
-        const { data: prof } = await sb.from("profiles").select("name,birth_year").eq("id", user.id).maybeSingle();
-        if (prof && prof.name) user.name = prof.name;
-        if (prof && prof.birth_year) user.birthYear = prof.birth_year;
-      }
       await store.load();
       const have = new Set(items.map(i => i.key));
       const add = DREAMS.filter(d => picks.includes(d.key) && !have.has(d.key)).map(d => ({ key: d.key, title: d.title, cat: d.cat, img: d.img }));
@@ -308,7 +305,7 @@
     const age = Math.round(Number($("pl-years").value)); if (!(age >= 10 && age <= 100)) return;
     const now = new Date().getFullYear(), years = Math.max(5, ACTIVE_TO - age);
     user.birthYear = now - age;
-    try { if (LIVE) await sb.from("profiles").update({ birth_year: user.birthYear }).eq("id", user.id); else ls.set("bl-user", user); } catch (x) {}
+    try { if (LIVE) await api("PATCH", "/api/me", { birthYear: user.birthYear }); else ls.set("bl-user", user); } catch (x) {}
     const todo = items.filter(d => !d.done).sort((a, b) => (PRI.indexOf(a.cat) - PRI.indexOf(b.cat)) || (a.createdAt - b.createdAt));
     const plan = todo.map((d, i) => ({ d, idx: Math.min(years - 1, Math.floor(i * years / todo.length)) }));
     for (const p of plan) { const y = okDate(p.d.due) ? Number(p.d.due.slice(0, 4)) : now + p.idx; p.idx = Math.max(0, Math.min(years - 1, y - now)); if (p.d.planYear !== y) store.update(p.d.id, { planYear: y }).catch(() => {}); }
@@ -409,9 +406,8 @@
   $("share").onclick = async () => {
     if (!LIVE) { toast("Tryb podglądu: link do listy zadziała po podłączeniu bazy."); return; }
     try {
-      const { data, error } = await sb.from("profiles").select("share_id").eq("id", user.id).maybeSingle();
-      if (error || !data || !data.share_id) throw error || new Error("brak");
-      const url = redirectTo() + "?l=" + data.share_id, text = "To mój BucketPact: lista marzeń, z której mnie rozliczysz. Trzymaj mnie za słowo!";
+      if (!user.shareId) throw new Error("brak");
+      const url = redirectTo() + "?l=" + user.shareId, text = "To mój BucketPact: lista marzeń, z której mnie rozliczysz. Trzymaj mnie za słowo!";
       if (navigator.share) { try { await navigator.share({ title: "Mój BucketPact", text, url }); } catch (e) {} return; }
       await navigator.clipboard.writeText(url); toast("Link do listy skopiowany. Wyślij go komuś bliskiemu.");
     } catch (e) { toast("Nie udało się przygotować linku. Spróbuj jeszcze raz."); }
@@ -420,10 +416,10 @@
     show("shared");
     const g = $("sh-grid"); g.textContent = ""; g.append(h("p", "note", "Wczytuję listę…"));
     let res = null;
-    try { const { data, error } = await sb.rpc("shared_list", { share: id }); if (!error) res = data; } catch (e) {}
+    try { res = await api("GET", "/api/shared/" + id); } catch (e) {}
     g.textContent = "";
     if (!res) { $("sh-title").textContent = "Lista marzeń"; $("sh-lead").textContent = "Ta lista nie istnieje albo link jest niepełny."; return; }
-    const list = (Array.isArray(res.dreams) ? res.dreams : []).map(r => ({ title: String(r.title || ""), cat: r.cat, img: r.img, done: !!r.done, doneAt: r.done_at ? Date.parse(r.done_at) : null, due: r.due }));
+    const list = (Array.isArray(res.dreams) ? res.dreams : []).map(r => ({ title: String(r.title || ""), cat: r.cat, img: r.img, done: !!r.done, doneAt: r.doneAt || null, due: r.due, planYear: r.planYear }));
     $("sh-title").textContent = res.name ? "Marzenia: " + String(res.name) : "Lista marzeń";
     $("sh-score").textContent = list.filter(d => d.done).length + "/" + list.length;
     $("sh-lead").textContent = "Ktoś podzielił się z Tobą swoją listą. Trzymaj kciuki i pytaj o postępy.";
@@ -567,21 +563,11 @@
 
   /* ---------- start ---------- */
   (async () => {
-    if (!LIVE) {
-      user = ls.get("bl-user", null);
-      if (user) { await store.load(); openList(); } else show("home");
-      return;
-    }
-    try {
-      await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js");
-      sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
-      const { data } = await sb.auth.getSession();
-      const set = s => { user = s ? { id: s.user.id, email: s.user.email, name: (s.user.user_metadata || {}).name || (s.user.user_metadata || {}).full_name || "" } : null; };
-      set(data.session);
-      sb.auth.onAuthStateChange((ev, s) => { const was = user && user.id; set(s); if (user && user.id !== was && !sharedBoot) setTimeout(afterLogin, 0); });
-      const shared = new URLSearchParams(location.search).get("l");
-      if (shared && /^[0-9a-f-]{36}$/i.test(shared)) { sharedBoot = true; await openShared(shared); return; }
-      if (user) await afterLogin(); else show("home");
-    } catch (e) { show("home"); toast("Nie udało się połączyć z serwerem. Odśwież stronę."); }
+    try { const me = await api("GET", "/api/me"); if (me.db) { LIVE = true; googleOn = !!me.google; user = me.user; } } catch (e) {}
+    const qs = new URLSearchParams(location.search), shared = qs.get("l");
+    if (qs.get("auth")) { history.replaceState(null, "", redirectTo()); if (qs.get("auth") === "fail") toast("Logowanie przez Google nie zadziałało. Spróbuj e-mailem i hasłem."); }
+    if (LIVE && shared && /^[0-9a-f-]{36}$/i.test(shared)) { await openShared(shared); return; }
+    if (!LIVE) user = ls.get("bl-user", null);
+    if (user) await afterLogin(); else show("home");
   })();
 })();

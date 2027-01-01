@@ -107,10 +107,12 @@
       <p class="lead" id="save-lead"></p>
       <button type="button" class="btn google" id="a-google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.700-1 7.600-2.800l-3.700-2.900c-1 .7-2.300 1.100-3.900 1.100-3 0-5.500-2-6.400-4.700H1.800v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.600 14.200a6.900 6.900 0 0 1 0-4.400v-3H1.800a11.500 11.500 0 0 0 0 10.400l3.800-3z"/><path fill="#EA4335" d="M12 5.100c1.700 0 3.200.6 4.400 1.700l3.300-3.300A11.500 11.500 0 0 0 1.800 6.800l3.800 3C6.500 7.100 9 5.100 12 5.100z"/></svg>Zarejestruj się przez Google</button>
       <div class="or" id="a-or">albo e-mailem</div>
-      <label class="f">Imię<input type="text" id="a-name" autocomplete="given-name" maxlength="60" required></label>
+      <label class="f" id="a-name-l">Imię<input type="text" id="a-name" autocomplete="given-name" maxlength="60" required></label>
       <label class="f">E-mail<input type="email" id="a-email" autocomplete="email" maxlength="200" required></label>
-      <label class="opt"><input type="checkbox" id="a-news"><span>Chcę dostawać newsletter BucketPact na ten e-mail. Mogę zrezygnować w każdej chwili.</span></label>
-      <button type="submit" class="btn main" id="a-send">Wyślij mi link do logowania</button>
+      <label class="f" id="a-pass-l">Hasło (min. 8 znaków)<input type="password" id="a-pass" autocomplete="new-password" minlength="8" maxlength="200"></label>
+      <label class="opt" id="a-news-l"><input type="checkbox" id="a-news"><span>Chcę dostawać newsletter BucketPact na ten e-mail. Mogę zrezygnować w każdej chwili.</span></label>
+      <button type="submit" class="btn main glare" id="a-send">Zapisz listę bezpłatnie</button>
+      <button type="button" class="lnk quiet" id="a-mode" style="align-self:center"></button>
       <p class="msg" id="a-msg" aria-live="polite"></p>
     </form>
     </div>
@@ -214,7 +216,6 @@
 <div class="party" id="party" hidden aria-hidden="true"><div><b>Zrealizowane!</b><i id="party-t"></i></div></div>
 <audio id="tada" src="fanfara.mp3" preload="none"></audio>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js"></script>
 <script src="dreams.js"></script>
 <script src="app.js"></script>
 </body>

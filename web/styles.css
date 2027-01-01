@@ -339,3 +339,4 @@ body.modal{overflow:hidden}
 @media (max-width:640px){.brand{font-size:22px}.free{font-size:11px;padding:4px 9px}.hero .cta .btn.big{width:100%}}
 @media (max-width:820px){.how-stage{position:sticky;top:8px;z-index:2;box-shadow:0 10px 30px var(--shade)}}
 body[data-view="swipe"] .bar{justify-content:center}
+.form input[type=password]{font:inherit;font-size:16px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}

@@ -1,23 +1,27 @@
-# BucketPact (bucketpact.com)
+# Lista marzeń (BucketPact.com)
 
-- `index.html`, `img/`, `fanfara.mp3` – prywatna lista (artefakt w Claude).
-- `web/` – publiczna aplikacja: statyczne pliki, bez kroku budowania.
-- `supabase/schema.sql` – baza i reguły dostępu.
+- `web/` – aplikacja w przeglądarce (statyczne pliki, bez kroku budowania).
+- `server.js` – serwer Node: wystawia `web/` i API kont, sesji i list na Postgresie. Tabele tworzy sam przy starcie.
+- `Dockerfile` – obraz, który buduje Railway.
+- `index.html`, `img/`, `fanfara.mp3` – prywatna lista (artefakt w Claude), nie trafia do obrazu.
 
-## Uruchomienie publicznej wersji
+## Zmienne środowiskowe usługi
 
-1. Załóż projekt na supabase.com i uruchom `supabase/schema.sql` w SQL Editor.
-2. Authentication → Providers: włącz Email (magic link) i Google (wymaga Client ID i Secret z Google Cloud Console).
-3. Authentication → URL Configuration: wpisz adres strony jako Site URL i Redirect URL.
-4. Settings → API: skopiuj Project URL i klucz `anon` do `web/config.js`.
-5. Railway: w katalogu głównym jest `Dockerfile` (Caddy serwujący `web/` na porcie `$PORT`); w ustawieniach usługi wybierz gałąź z kodem. Inny hosting: wystaw katalog `web/` na dowolnym hostingu statycznym (Vercel, Netlify, Cloudflare Pages: katalog główny `web`, bez komendy budowania).
+| Zmienna | Po co |
+| --- | --- |
+| `DATABASE_URL` | Połączenie z Postgresem. W Railway: `${{Postgres.DATABASE_URL}}`. Bez niej aplikacja działa w trybie podglądu (lista tylko w przeglądarce). |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Opcjonalnie: włącza przycisk „Zarejestruj się przez Google”. Redirect URI w Google Cloud: `https://TWOJA-DOMENA/api/auth/google/callback`. |
+| `PORT` | Ustawia Railway. |
 
-Bez kluczy w `web/config.js` aplikacja działa w trybie podglądu: lista zapisuje się tylko w przeglądarce.
+## Lokalnie
+
+```
+npm install
+DATABASE_URL=postgres://user:haslo@localhost:5432/baza npm start
+```
 
 ## Newsletter
 
-W Supabase → SQL Editor:
-
 ```sql
-select email, name, newsletter_at from public.profiles where newsletter order by newsletter_at;
+select email, name, newsletter_at from users where newsletter order by newsletter_at;
 ```
